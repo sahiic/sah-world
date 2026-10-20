@@ -1,16 +1,8 @@
 "use client";
-import SahSidebar, {
-  SahShell,
-  navigationItems,
-  type ViewKey,
-} from "./SahSidebar";
-import SahMobileNav from "./SahMobileNav";
-import SahHeader from "./SahHeader";
-import SahProfileMenu from "./SahProfileMenu";
 import LoginScreen from "@/components/auth/LoginScreen";
-import { useSignOut } from "@/hooks/useSignOut";
 import { AppIcon } from "@/components/ui/AppIcon";
 import SectionSkeleton from "@/components/ui/SectionSkeleton";
+import { useSignOut } from "@/hooks/useSignOut";
 import { openAppView, readAppView } from "@/lib/appLocation";
 import { getLevelForXP } from "@/lib/constants";
 import { ownedRealtimeChannel } from "@/lib/ownedRealtimeChannel";
@@ -36,6 +28,14 @@ import {
 import CommandPalette from "./CommandPalette";
 import type { GrowthNavigationCue } from "./GrowthTree";
 import MilestoneCelebration, { type Milestone } from "./MilestoneCelebration";
+import SahHeader from "./SahHeader";
+import SahMobileNav from "./SahMobileNav";
+import SahProfileMenu from "./SahProfileMenu";
+import SahSidebar, {
+  SahShell,
+  navigationItems,
+  type ViewKey,
+} from "./SahSidebar";
 import SectionErrorBoundary from "./SectionErrorBoundary";
 import WelcomeGuide from "./WelcomeGuide";
 
@@ -599,7 +599,7 @@ export default function SahApp({
       />
     </SahShell>
   );
-}
+};
 
 function AppLoading() {
   return (
