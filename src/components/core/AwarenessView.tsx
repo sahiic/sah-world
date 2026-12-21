@@ -28,8 +28,9 @@ import PrayerWall from "@/components/awareness/PrayerWall";
 import WitnessWall from "@/components/awareness/WitnessWall";
 import ThirtyDayJourney from "@/components/awareness/ThirtyDayJourney";
 import CompassionReset from "@/components/awareness/CompassionReset";
+import VicdanYoluHub from "@/components/awareness/VicdanYoluHub";
 
-type Panel = "story" | "actions" | "quiz";
+type Panel = "story" | "actions" | "quiz" | "games";
 type EngagementType = "section_read" | "action_opened" | "quiz_completed" | "narrative_completed" | "shared";
 const READ_REWARD = 15;
 const SHARE_REWARD = 5;
@@ -247,7 +248,12 @@ export default function AwarenessView({ onNavigate }: { onNavigate: (view: strin
 
   const meta = GEOGRAPHY_META[geography];
   const reducedMotion = useReducedMotion();
-  const tabs = [{ id: "story", label: "Öğren", icon: "book" }, { id: "actions", label: "Harekete Geç", icon: "heart-handshake" }, { id: "quiz", label: "Bilgi Testi", icon: "bulb" }] as const;
+  const tabs = [
+    { id: "story", label: "Öğren", icon: "book" },
+    { id: "actions", label: "Harekete Geç", icon: "heart-handshake" },
+    { id: "quiz", label: "Bilgi Testi", icon: "bulb" },
+    { id: "games", label: "Vicdan Yolu", icon: "device-gamepad-2" },
+  ] as const;
   return (
     <div className={`awareness-experience awareness-editorial awareness-${geography}`} style={{ "--awareness-accent": meta.accent } as React.CSSProperties}>
       <header className="awareness-editorial-header">
@@ -277,7 +283,7 @@ export default function AwarenessView({ onNavigate }: { onNavigate: (view: strin
             <BoycottGuide userBoycotts={userBoycotts} onToggleBoycott={toggleBoycott} />
             <details className="awareness-disclosure"><summary>Haftalık küçük adımlar <span>{completedMissions.size} görev tamamlandı</span></summary><WeeklyMissions completedMissions={completedMissions} onComplete={completeMission} /></details>
             <details className="awareness-disclosure"><summary>30 günlük yolculuk <span>{journeyDays.size}/30 gün</span></summary><ThirtyDayJourney completedDays={journeyDays} onComplete={completeJourneyDay} /></details>
-            <details className="awareness-disclosure"><summary>Paylaş, öğren ve destek ol <span>Sana uygun bir yol seç</span></summary><ActionPanel geography={geography} onQuiz={() => setPanel("quiz")} onPrayer={openPrayer}
+            <details className="awareness-disclosure"><summary>Paylaş, öğren ve destek ol <span>Sana uygun bir yol seç</span></summary><ActionPanel geography={geography} onQuiz={() => setPanel("quiz")} onGames={() => setPanel("games")} onPrayer={openPrayer}
               onAction={(href) => void logEngagement("action_opened", geography, href, { target_url: href })}
               onShared={(channel) => void awardOnce("shared", geography, SHARE_REWARD, `${meta.name} kaynaklı farkındalık paylaşımı`, { channel })} /></details>
           </div>}
@@ -286,6 +292,7 @@ export default function AwarenessView({ onNavigate }: { onNavigate: (view: strin
             rewarded={completedQuizzes.has(geography)}
             onRewarded={() => setCompletedQuizzes((items) => new Set(items).add(geography))}
             onCompleted={(score) => void logEngagement("quiz_completed", geography, `quiz:${geography}`, { score })} />}
+          {panel === "games" && <VicdanYoluHub onOpenPanel={(nextPanel) => setPanel(nextPanel)} />}
         </motion.div>
       </AnimatePresence>
       <CommunityImpact readCount={readCount} totalCount={geographyItems.length} quizCount={completedQuizzes.size} shareCount={[...eventKeys].filter((key) => key.startsWith("shared:")).length} boycottCount={userBoycotts.size} />
@@ -344,9 +351,10 @@ function ScrollyNarrative({ geography, items, eventKeys, onRead, onResolve }: {
   </div>;
 }
 
-function ActionPanel({ geography, onQuiz, onPrayer, onAction, onShared }: {
+function ActionPanel({ geography, onQuiz, onGames, onPrayer, onAction, onShared }: {
   geography: Geography;
   onQuiz: () => void;
+  onGames: () => void;
   onPrayer: () => void;
   onAction: (href: string) => void;
   onShared: (channel: string) => void;
@@ -369,7 +377,7 @@ function ActionPanel({ geography, onQuiz, onPrayer, onAction, onShared }: {
   return <section className="awareness-actions-v2">
     <header><span>NE YAPABİLİRİZ?</span><h2>Duyguyu, güvenilir ve somut bir adıma dönüştür.</h2><p>Her yol birbirinden bağımsızdır. Sana uygun olan tek bir adımı seçmen yeterli.</p></header>
     <div className="awareness-action-grid-v2">
-      <article><span><AppIcon name="bulb" /></span><small>01 · ÖĞREN VE ÖĞRET</small><h3>Bilgiyi doğru yaymanın ilk adımı</h3><p>Kaynaklara dayanan 10 soruluk kısa testle kavramları ve tarihleri pekiştir.</p><button onClick={onQuiz}>Bilgi testini aç <AppIcon name="arrow-right" /></button></article>
+      <article><span><AppIcon name="bulb" /></span><small>01 · ÖĞREN VE ÖĞRET</small><h3>Bilgiyi doğru yaymanın ilk adımı</h3><p>Kaynaklara dayanan 10 soruluk kısa testle veya 5 mini oyunla kavramları pekiştir.</p><div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}><button onClick={onQuiz}>Bilgi testini aç <AppIcon name="arrow-right" /></button><button onClick={onGames}>Vicdan Yolu oyunları <AppIcon name="device-gamepad-2" /></button></div></article>
       <article><span><AppIcon name="heart-handshake" /></span><small>02 · GÜVENİLİR DESTEĞİ SEÇ</small><h3>Resmî yardım kanallarını incele</h3><p>Bağış yapmadan önce kampanya kapsamını, güncelliğini ve ödeme alan adını kendin kontrol et.</p><div className="awareness-orgs">{HUMANITARIAN_ORGANIZATIONS.map((org) => <a key={org.href} href={org.href} target="_blank" rel="noopener noreferrer" onClick={() => onAction(org.href)}><strong>{org.name}</strong><small>{org.note}</small><AppIcon name="external-link" /></a>)}</div></article>
       <article><span><AppIcon name="building-mosque" /></span><small>03 · DUA ET</small><h3>Zulüm ve sıkıntı karşısında dur</h3><p>Mescidim’deki kaynaklı dua kütüphanesini doğrudan “Sıkıntı” seçimiyle aç.</p><button onClick={onPrayer}>Dua kütüphanesine geç <AppIcon name="arrow-right" /></button></article>
       <article className="awareness-share-card"><span><AppIcon name="share-3" /></span><small>04 · ÇEVRENE DUYUR</small><h3>Kaynağı görünür tutarak paylaş</h3><div className="awareness-share-preview"><i>{meta.name.toLocaleUpperCase("tr-TR")}</i><strong>{shareCopy.title}</strong><p>{shareCopy.text}</p><small>SAHİ WORLD · KAYNAKLI FARKINDALIK</small></div><div className="awareness-share-buttons"><button onClick={() => void share("whatsapp")}><AppIcon name="brand-whatsapp" /> WhatsApp</button><button onClick={() => void share("x")}><AppIcon name="brand-x" /> X</button><button onClick={() => void share("native")}><AppIcon name="brand-instagram" /> Instagram / Paylaş</button><button onClick={() => void share("copy")}><AppIcon name="copy" /> Metni kopyala</button></div>{notice && <p className="awareness-share-notice">{notice}</p>}</article>

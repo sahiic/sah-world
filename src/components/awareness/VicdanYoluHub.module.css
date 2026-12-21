@@ -1,0 +1,737 @@
+/* ==========================================================================
+   VİCDAN YOLU — SAHİ WORLD MAZLUM COĞRAFYALAR MİNİ OYUN MERKEZİ
+   iOS Safari dostu: ağır blur/drop-shadow yok, temiz renk ve geçişler.
+   ========================================================================== */
+
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ═══ 1. ÜST RANK & SERİ KARTI ═══ */
+.heroBanner {
+  background: linear-gradient(125deg, #0c1f1c 0%, #12332c 60%, #17443a 100%);
+  color: #f8faf9;
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 370px);
+  gap: 22px;
+  align-items: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3d999;
+  background: rgba(197, 160, 89, 0.16);
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.heroBanner .heroTitle {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+  color: #ffffff !important;
+}
+
+.heroBanner .heroDesc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(248, 250, 249, 0.88) !important;
+  max-width: 520px;
+}
+
+.rankCard {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+.rankTop {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.rankEmblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(243, 217, 153, 0.5);
+  color: #f3d999;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.rankLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6ee7b7;
+  text-transform: uppercase;
+}
+
+.rankName {
+  font-size: 18px;
+  font-weight: 750;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.rpPill {
+  margin-left: auto;
+  background: rgba(197, 160, 89, 0.2);
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  color: #f3d999;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #f3d999);
+  transition: width 0.35s ease;
+}
+
+.progressMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(248, 250, 249, 0.78);
+  margin-bottom: 12px;
+}
+
+.syncBadge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6ee7b7;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.statBox {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 7px 4px;
+}
+
+.statBox strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.statBox span {
+  font-size: 10px;
+  color: rgba(248, 250, 249, 0.72);
+}
+
+.rankActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rankShareBtn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  color: #f3d999;
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  transition: background 0.18s ease;
+}
+
+.rankShareBtn:hover {
+  background: rgba(197, 160, 89, 0.22);
+}
+
+/* ═══ 2. BÖLÜM BAŞLIĞI & LİG ŞERİDİ ═══ */
+.sectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.sectionHead h3 {
+  margin: 0 0 3px;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--sah-ink, #141c24);
+}
+
+.sectionHead p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sah-muted, #5c6a78);
+}
+
+.tierStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tierChip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  color: var(--sah-muted, #5c6a78);
+  background: var(--sah-surface, #ffffff);
+}
+
+.tierChipActive {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+}
+
+.tierChipReached {
+  border-color: #c5a059;
+  color: var(--sah-ink, #141c24);
+}
+
+/* ═══ 3. 5 MİNİ OYUN IZGARASI ═══ */
+.gamesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.gameCard {
+  background: var(--sah-surface, #ffffff);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-top: 3px solid #0d9488;
+  border-radius: 16px;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gameCard:hover {
+  transform: translateY(-3px);
+  border-color: #c5a059;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+.gameTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.gameIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+}
+
+.gameRp {
+  font-size: 11px;
+  font-weight: 800;
+  color: #926c21;
+  background: rgba(197, 160, 89, 0.16);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.gameCard h4 {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--sah-ink, #141c24);
+}
+
+.gameCard p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sah-muted, #5c6a78);
+  flex: 1;
+}
+
+.gameFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gameMeta {
+  color: var(--sah-muted, #64748b);
+}
+
+.gameCta {
+  color: #0f766e;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ═══ 4. BİLGİ KARTLARI & BAĞIMSIZ KAYNAKLAR ═══ */
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filterPill {
+  background: var(--sah-surface, #ffffff);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: var(--sah-muted, #5c6a78);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 34px;
+}
+
+.filterPillActive {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: #ffffff;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.infoCard {
+  background: var(--sah-surface, #ffffff);
+  border: 1px solid rgba(13, 148, 136, 0.22);
+  border-radius: 14px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.infoCardLocked {
+  opacity: 0.72;
+  border-style: dashed;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+.infoTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.regionBadge {
+  color: #0f766e;
+  background: rgba(13, 148, 136, 0.1);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.rarityBadge {
+  color: #926c21;
+  background: rgba(197, 160, 89, 0.16);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.infoCard h4 {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--sah-ink, #141c24);
+}
+
+.infoCard p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sah-muted, #5c6a78);
+  flex: 1;
+}
+
+.sourceLink {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0f766e;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sourceLink:hover {
+  text-decoration: underline;
+}
+
+/* Bağımsız Kaynaklar Şeridi */
+.sourcesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 12px;
+}
+
+.sourceCard {
+  background: var(--sah-surface, #ffffff);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.sourceCard:hover {
+  transform: translateY(-2px);
+  border-color: #0d9488;
+}
+
+.sourceHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kindChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #0f766e;
+  background: rgba(13, 148, 136, 0.1);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.sourceCard h4 {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 750;
+  color: var(--sah-ink, #141c24);
+}
+
+.sourceCard p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--sah-muted, #5c6a78);
+}
+
+/* ═══ 5. ORTAK OYUN SAHNESİ MODALI ═══ */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 18, 24, 0.76);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modalShell {
+  width: 100%;
+  max-width: 620px;
+  max-height: 88dvh;
+  background: var(--sah-surface, #ffffff);
+  color: var(--sah-ink, #141c24);
+  border-radius: 20px;
+  border: 1.5px solid rgba(197, 160, 89, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modalHead {
+  background: linear-gradient(120deg, #0c1f1c 0%, #143a31 100%);
+  color: #ffffff;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modalTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.modalHead .modalTitleWrap h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  color: #ffffff !important;
+}
+
+.modalTitleWrap small {
+  display: block;
+  font-size: 11.5px;
+  color: #6ee7b7;
+}
+
+.modalClose {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.modalBody {
+  padding: 22px;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.resultBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 13px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.modalBody h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.modalBody p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--sah-muted, #5c6a78);
+}
+
+.unlockedPreview {
+  text-align: left;
+  background: rgba(13, 148, 136, 0.06);
+  border-left: 3px solid #c5a059;
+  border-radius: 0 12px 12px 0;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.unlockedPreview small {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #0f766e;
+  text-transform: uppercase;
+}
+
+.unlockedPreview strong {
+  display: block;
+  font-size: 15px;
+  margin: 3px 0 4px;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.primaryBtn {
+  background: #0d9488;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+}
+
+.primaryBtn:hover {
+  background: #0f766e;
+}
+
+.ghostBtn {
+  background: transparent;
+  color: var(--sah-ink, #141c24);
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0c1f1c;
+  color: #ffffff;
+  border: 1px solid #c5a059;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 999px;
+  z-index: 2100;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* ═══ DARK MODE ═══ */
+:global([data-theme="dark"]) .gameCard,
+:global([data-theme="dark"]) .infoCard,
+:global([data-theme="dark"]) .sourceCard,
+:global([data-theme="dark"]) .tierChip,
+:global([data-theme="dark"]) .filterPill,
+:global([data-theme="dark"]) .modalShell {
+  background: #141b24;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+}
+
+:global([data-theme="dark"]) .sectionHead h3,
+:global([data-theme="dark"]) .gameCard h4,
+:global([data-theme="dark"]) .infoCard h4,
+:global([data-theme="dark"]) .sourceCard h4,
+:global([data-theme="dark"]) .ghostBtn {
+  color: #f1f5f9;
+}
+
+:global([data-theme="dark"]) .ghostBtn {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ═══ MOBİL / ANDROID / iPHONE 13 ═══ */
+@media (max-width: 820px) {
+  .heroBanner {
+    grid-template-columns: 1fr;
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .gamesGrid,
+  .cardsGrid,
+  .sourcesGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .modalBackdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modalShell {
+    max-height: 90dvh;
+    border-radius: 22px 22px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+}
