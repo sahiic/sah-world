@@ -11,16 +11,22 @@ import {
 } from '@/lib/qibla'
 import styles from './LoginExperience.module.css'
 
-const POINT_COUNT = 96
-const OUTER_DOT_COUNT = 64
-const STAR_COUNT = 48
+const POINT_COUNT = 120
+const OUTER_DOT_COUNT = 72
+const STAR_COUNT = 72
 const CENTER = 260
 const RADIUS = 222
+const FORMATION_DURATION_MS = (POINT_COUNT - 1) * 18 + 950
 const quoteLines = [
   'İnsan yaratılış bilgeliğini',
   'kavradıkça sorumluluğunun',
   'çemberini de genişletir.',
 ]
+const quoteLineCharacters = quoteLines.map((line) => Array.from(line))
+const quoteLineOffsets = quoteLineCharacters.map((_, index) =>
+  quoteLineCharacters.slice(0, index).reduce((total, characters) => total + characters.length, 0),
+)
+const quoteCharacterCount = quoteLineCharacters.reduce((total, characters) => total + characters.length, 0)
 const quote = quoteLines.join(' ')
 
 type PermissionedOrientationConstructor = typeof DeviceOrientationEvent & {
@@ -37,25 +43,12 @@ function pointAt(index: number, count = POINT_COUNT, radius = RADIUS) {
   return { x: CENTER + Math.cos(angle) * radius, y: CENTER + Math.sin(angle) * radius }
 }
 
-// Single-layer static geometry: zero per-line CSS animations so iOS Safari WebKit
-// never allocates hundreds of separate 3x Retina GPU compositing textures.
+// Pure geometry: no per-frame React updates or persistent animation loop.
 const threads = Array.from({ length: POINT_COUNT }, (_, index) => ({
   start: pointAt(index),
   end: pointAt((index * 2) % POINT_COUNT),
-  opacity: +(0.22 + 0.42 * Math.sin(((index + 1) / POINT_COUNT) * Math.PI)).toFixed(2),
+  opacity: 0.28 + 0.4 * Math.sin(((index + 1) / POINT_COUNT) * Math.PI),
 }))
-
-const stars = Array.from({ length: STAR_COUNT }, (_, index) => ({
-  x: ((index * 127.13 + 31) % 997) + 1,
-  y: ((index * 311.71 + 19) % 887) + 1,
-  radius: index % 12 === 0 ? 2.1 : index % 5 === 0 ? 1.3 : 0.75,
-  opacity: +(0.25 + ((index * 17) % 65) / 100).toFixed(2),
-  bright: index % 12 === 0,
-}))
-
-const outerDots = Array.from({ length: OUTER_DOT_COUNT }, (_, index) =>
-  pointAt(index, OUTER_DOT_COUNT, RADIUS),
-)
 
 export default function CardioidMotif() {
   const uid = useId().replace(/:/g, '')
@@ -105,12 +98,9 @@ export default function CardioidMotif() {
 
     let active = true
     if ('permissions' in navigator) {
-      void navigator.permissions
-        .query({ name: 'geolocation' })
-        .then((permission) => {
-          if (active && permission.state === 'granted') locateQibla()
-        })
-        .catch(() => undefined)
+      void navigator.permissions.query({ name: 'geolocation' }).then((permission) => {
+        if (active && permission.state === 'granted') locateQibla()
+      }).catch(() => undefined)
     }
 
     return () => {
@@ -132,53 +122,48 @@ export default function CardioidMotif() {
   const bearingLabel = `${Math.round(qiblaBearing)}°`
   const headingLabel = `${Math.round(screenHeading)}°`
   const relativeLabel = `${Math.round(relativeBearing)}°`
-  const directionSource = hasCompass
-    ? hasLocation
-      ? 'location-compass'
-      : 'fallback-compass'
-    : hasLocation
-      ? 'location'
-      : 'fallback'
+  const directionSource = hasCompass ? (hasLocation ? 'location-compass' : 'fallback-compass') : (hasLocation ? 'location' : 'fallback')
 
   return (
     <div className={styles.experience}>
       <div className={styles.reveal} data-testid="login-reveal" data-replay={replay}>
-        <svg
-          className={styles.starfield}
-          data-testid="starfield"
-          viewBox="0 0 1000 900"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
+        <svg className={styles.starfield} data-testid="starfield" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <radialGradient id={`${uid}-nebula`}>
               <stop offset="0" stopColor="#9b7aff" stopOpacity=".16" />
               <stop offset=".5" stopColor="#5369b6" stopOpacity=".07" />
               <stop offset="1" stopColor="#151a36" stopOpacity="0" />
             </radialGradient>
+            <radialGradient id={`${uid}-star-glow`}>
+              <stop offset="0" stopColor="#fff" stopOpacity=".95" />
+              <stop offset=".3" stopColor="#d8caff" stopOpacity=".56" />
+              <stop offset="1" stopColor="#a9baff" stopOpacity="0" />
+            </radialGradient>
           </defs>
-          <ellipse cx="500" cy="430" rx="500" ry="400" fill={`url(#${uid}-nebula)`} />
-          {stars.map((s, index) => (
-            <circle
-              key={index}
-              cx={s.x}
-              cy={s.y}
-              r={s.radius}
-              fill={s.bright ? '#e9dcff' : '#d8dcff'}
-              opacity={s.opacity}
-            />
-          ))}
+          <ellipse cx="500" cy="430" rx="530" ry="420" fill={`url(#${uid}-nebula)`} />
+          {Array.from({ length: STAR_COUNT }, (_, index) => {
+            const x = ((index * 127.13 + 31) % 997) + 1
+            const y = ((index * 311.71 + 19) % 887) + 1
+            const radius = index % 17 === 0 ? 2.2 : index % 5 === 0 ? 1.25 : .6 + (index % 4) * .12
+            const opacity = .26 + ((index * 17) % 67) / 100
+            return <circle key={index} className={index % 17 === 0 ? styles.brightStar : styles.star}
+              cx={x} cy={y} r={radius} fill={index % 17 === 0 ? `url(#${uid}-star-glow)` : '#e8eaff'}
+              style={{ '--star-opacity': opacity, '--twinkle-delay': `${-((index * 37) % 7000)}ms`, '--twinkle-duration': `${4200 + (index % 8) * 700}ms` } as CSSProperties} />
+          })}
         </svg>
-
-        <div key={replay} className={styles.motifFadeIn}>
-          <figure className={styles.motif} aria-label="Kıble yönüne dönük kardiyoid motifi">
+        <div key={replay}>
+          <figure className={styles.motif} aria-label="Kıble yönüne dönük, hafifçe süzülen kardiyoid motifi">
             <svg viewBox="0 0 520 520" role="img" aria-labelledby={`${uid}-title ${uid}-desc`}>
               <title id={`${uid}-title`}>Kıble yönüne dönük kardiyoid</title>
               <desc id={`${uid}-desc`}>
-                Çemberin üzerinde, çizgi örgüsüyle aynı hizada duran ışıklı noktalar. Sivri uç,
-                konum ve cihaz pusulası desteklendiğinde ekranda kıble yönünü izler.
+                Çemberin üzerinde, çizgi örgüsüyle aynı hizada duran 72 ışıklı nokta. Sivri uç, konum ve cihaz pusulası desteklendiğinde ekranda kıble yönünü izler.
               </desc>
               <defs>
+                <linearGradient id={`${uid}-thread`} x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0" stopColor="#a5b4fc" />
+                  <stop offset="0.48" stopColor="#8b7cf8" />
+                  <stop offset="1" stopColor="#d8b4fe" />
+                </linearGradient>
                 <radialGradient id={`${uid}-atmosphere`}>
                   <stop offset="0" stopColor="#a78bfa" stopOpacity="0.17" />
                   <stop offset="0.7" stopColor="#6366f1" stopOpacity="0.06" />
@@ -194,50 +179,89 @@ export default function CardioidMotif() {
                 data-direction-source={directionSource}
                 style={{ '--qibla-rotation': `${visualRotation}deg` } as CSSProperties}
               >
-                <circle cx={CENTER} cy={CENTER} r="254" fill={`url(#${uid}-atmosphere)`} />
+                <circle cx={CENTER} cy={CENTER} r="256" fill={`url(#${uid}-atmosphere)`} />
                 <circle className={styles.boundary} cx={CENTER} cy={CENTER} r={RADIUS} />
-                <g aria-hidden="true" stroke="#9d90f8" strokeWidth="0.9">
+                <g aria-hidden="true">
                   {threads.map((thread, index) => (
                     <line
                       key={index}
-                      x1={thread.start.x}
-                      y1={thread.start.y}
-                      x2={thread.end.x}
-                      y2={thread.end.y}
-                      opacity={thread.opacity}
+                      className={styles.thread}
+                      x1={thread.start.x} y1={thread.start.y}
+                      x2={thread.end.x} y2={thread.end.y}
+                      pathLength={1}
+                      stroke={`url(#${uid}-thread)`}
+                      style={{ '--thread-opacity': thread.opacity, '--draw-delay': `${index * 18}ms` } as CSSProperties}
                     />
                   ))}
                 </g>
                 <g className={styles.points} data-testid="cardioid-points" aria-hidden="true">
-                  {outerDots.map((point, index) => (
-                    <circle key={index} cx={point.x} cy={point.y} r="1.6" />
-                  ))}
+                  {Array.from({ length: OUTER_DOT_COUNT }, (_, index) => {
+                    const point = pointAt(index, OUTER_DOT_COUNT, RADIUS)
+                    return <circle key={index} cx={point.x} cy={point.y} r="1.6" />
+                  })}
                 </g>
               </g>
             </svg>
           </figure>
-
-          <h1 id="login-title" className={styles.quote} aria-label={quote} data-testid="login-quote">
-            {quoteLines.map((line, index) => (
-              <span
-                key={line}
-                className={`${styles.quoteLine} ${index === 2 ? styles.quoteAccent : ''}`}
-              >
-                {line}
-              </span>
-            ))}
-          </h1>
+          <AnimatedQuote />
         </div>
       </div>
-
-      <button
-        type="button"
-        className={styles.replay}
-        aria-label="Kıble yönünü güncelle"
-        onClick={replayAndEnableQibla}
-      >
+      <button type="button" className={styles.replay} aria-label="Kardiyoid ve söz animasyonunu yeniden oynat, kıble yönünü güncelle" onClick={replayAndEnableQibla}>
         <RotateCcw size={16} aria-hidden="true" />
       </button>
     </div>
+  )
+}
+
+function AnimatedQuote() {
+  const [typedCount, setTypedCount] = useState(0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const timer = window.setTimeout(() => setTypedCount(quoteCharacterCount), 0)
+      return () => window.clearTimeout(timer)
+    }
+
+    const startedAt = performance.now()
+    let characterIndex = 0
+    let timer = 0
+    const typeNextCharacter = () => {
+      characterIndex += 1
+      setTypedCount(characterIndex)
+      if (characterIndex < quoteCharacterCount) {
+        const nextCharacterAt = startedAt + ((characterIndex + 1) * FORMATION_DURATION_MS) / quoteCharacterCount
+        timer = window.setTimeout(typeNextCharacter, Math.max(0, nextCharacterAt - performance.now()))
+      }
+    }
+
+    const firstCharacterAt = startedAt + FORMATION_DURATION_MS / quoteCharacterCount
+    timer = window.setTimeout(typeNextCharacter, Math.max(0, firstCharacterAt - performance.now()))
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const currentLine = quoteLineCharacters.findIndex((characters, index) =>
+    typedCount < quoteLineOffsets[index] + characters.length,
+  )
+
+  return (
+    <h1 id="login-title" className={styles.quote} aria-label={quote} data-testid="login-quote"
+      data-typed-count={typedCount} data-character-count={quoteCharacterCount}
+      data-typing-duration-ms={FORMATION_DURATION_MS}>
+      {quoteLines.map((line, index) => {
+        const characters = quoteLineCharacters[index]
+        const typedOnLine = Math.min(characters.length, Math.max(0, typedCount - quoteLineOffsets[index]))
+        return (
+          <span key={line} className={`${styles.quoteLine} ${index === 2 ? styles.quoteAccent : ''}`}>
+            <span className={styles.lineFrame} aria-hidden="true">
+              <span className={styles.quoteMeasure}>{line}</span>
+              <span className={styles.typedLine}>
+                {characters.slice(0, typedOnLine).join('')}
+                {currentLine === index && <span className={styles.caret} />}
+              </span>
+            </span>
+          </span>
+        )
+      })}
+    </h1>
   )
 }
