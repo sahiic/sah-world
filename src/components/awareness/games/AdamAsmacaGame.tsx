@@ -1,112 +1,259 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { HANGMAN_WORDS } from "@/lib/vicdanYolu";
+import { AppIcon } from "@/components/ui/AppIcon";
+import {
+  pickHangmanSeries,
+  type HangmanEntry,
+  type HangmanRegionFilter,
+} from "@/lib/vicdanHangmanData";
 import type { MiniGameCompletePayload } from "./BoykotSecGame";
 import styles from "./Games.module.css";
 
-const TR_ALPHABET = [
-  "A", "B", "C", "Ç", "D", "E", "F", "G", "Ğ", "H",
-  "I", "İ", "J", "K", "L", "M", "N", "O", "Ö", "P",
-  "R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z",
-];
+const TR_ROWS = [
+  ["A", "B", "C", "Ç", "D", "E", "F", "G", "Ğ", "H"],
+  ["I", "İ", "J", "K", "L", "M", "N", "O", "Ö", "P"],
+  ["R", "S", "Ş", "T", "U", "Ü", "V", "Y", "Z"],
+] as const;
+
+const ALL_TR_LETTERS: string[] = TR_ROWS.flat();
 const MAX_WRONG = 6;
+const SERIES_LENGTH = 3;
+
+const DIFF_LABEL: Record<HangmanEntry["difficulty"], string> = {
+  kolay: "Kolay",
+  orta: "Orta",
+  zor: "Zor",
+};
+
+const REGION_LABEL: Record<HangmanEntry["region"], string> = {
+  filistin: "Filistin",
+  dogu_turkistan: "Doğu Türkistan",
+  ortak: "Ortak Hafıza",
+};
+
+function normalizeTurkishKey(rawKey: string): string {
+  if (rawKey === "i") return "İ";
+  if (rawKey === "ı") return "I";
+  return rawKey.toLocaleUpperCase("tr-TR");
+}
 
 export default function AdamAsmacaGame({
   onComplete,
 }: {
   onComplete: (payload: MiniGameCompletePayload) => void;
 }) {
-  const [wordIdx, setWordIdx] = useState(() => Math.floor(Math.random() * HANGMAN_WORDS.length));
+  const [regionFilter, setRegionFilter] = useState<HangmanRegionFilter>("all");
+  const [series, setSeries] = useState<HangmanEntry[]>(() =>
+    pickHangmanSeries("all", SERIES_LENGTH),
+  );
+  const [step, setStep] = useState(0);
   const [guessed, setGuessed] = useState<string[]>([]);
+  const [showExtraHint, setShowExtraHint] = useState(false);
+  const [revealedUsed, setRevealedUsed] = useState(false);
 
-  const entry = HANGMAN_WORDS[wordIdx];
-  const letters = Array.from(entry.word);
+  const [solvedCount, setSolvedCount] = useState(0);
+  const [perfectCount, setPerfectCount] = useState(0);
+  const [accumulatedRp, setAccumulatedRp] = useState(0);
+  const [stepSettled, setStepSettled] = useState(false);
+
+  const entry = series[step];
+  const letters = entry ? Array.from(entry.word) : [];
   const wrongCount = guessed.filter((ch) => !letters.includes(ch)).length;
-  const isWon = letters.every((ch) => guessed.includes(ch));
+  const isWon = letters.length > 0 && letters.every((ch) => guessed.includes(ch));
   const isLost = wrongCount >= MAX_WRONG && !isWon;
+  const roundEnded = isWon || isLost;
 
   const pickLetter = useCallback(
     (ch: string) => {
-      if (isWon || isLost || guessed.includes(ch)) return;
+      if (roundEnded || guessed.includes(ch)) return;
       setGuessed((prev) => [...prev, ch]);
     },
-    [guessed, isLost, isWon],
+    [guessed, roundEnded],
   );
 
+  // Fiziksel Türkçe klavye (i -> İ, ı -> I tam uyumlu)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const upper = e.key.toLocaleUpperCase("tr-TR");
-      if (TR_ALPHABET.includes(upper)) pickLetter(upper);
+      const key = normalizeTurkishKey(e.key);
+      if (ALL_TR_LETTERS.includes(key)) pickLetter(key);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [pickLetter]);
 
+  // Tur sonuçlandığında puanı 1 kez kaydet
   useEffect(() => {
-    if (!isWon) return;
-    const timer = window.setTimeout(() => {
-      onComplete({
-        rpEarned: Math.max(30, 50 - wrongCount * 3),
-        summary: `“${entry.word}” kavramını ${MAX_WRONG - wrongCount} yaprak koruyarak açtın.`,
-        preferredCardId: entry.cardId,
-      });
-    }, 550);
-    return () => window.clearTimeout(timer);
-  }, [entry.cardId, entry.word, isWon, onComplete, wrongCount]);
+    if (!roundEnded || stepSettled) return;
+    setStepSettled(true);
+    if (isWon) {
+      const perfectBonus = wrongCount === 0 && !revealedUsed ? 15 : 0;
+      const base = 18 + (wrongCount <= 2 ? 5 : 0) + perfectBonus - (revealedUsed ? 5 : 0);
+      setSolvedCount((c) => c + 1);
+      if (perfectBonus > 0) setPerfectCount((c) => c + 1);
+      setAccumulatedRp((rp) => rp + Math.max(10, base));
+    } else {
+      setAccumulatedRp((rp) => rp + 5);
+    }
+  }, [isWon, revealedUsed, roundEnded, stepSettled, wrongCount]);
 
-  const nextWord = () => {
-    setWordIdx((i) => (i + 1) % HANGMAN_WORDS.length);
-    setGuessed([]);
+  const handleRevealLetter = () => {
+    if (revealedUsed || roundEnded) return;
+    const unguessed = Array.from(new Set(letters.filter((ch) => !guessed.includes(ch))));
+    if (unguessed.length === 0) return;
+    const pick = unguessed[Math.floor(Math.random() * unguessed.length)];
+    setRevealedUsed(true);
+    setGuessed((prev) => [...prev, pick]);
   };
 
-  // 6 yapraklı Zeytin Dalı SVG (darağacı yerine konuya uygun sembol)
+  const changeRegion = (next: HangmanRegionFilter) => {
+    setRegionFilter(next);
+    setSeries(pickHangmanSeries(next, SERIES_LENGTH));
+    setStep(0);
+    setGuessed([]);
+    setShowExtraHint(false);
+    setRevealedUsed(false);
+    setSolvedCount(0);
+    setPerfectCount(0);
+    setAccumulatedRp(0);
+    setStepSettled(false);
+  };
+
+  const handleNextOrFinish = () => {
+    if (step < series.length - 1) {
+      setStep((s) => s + 1);
+      setGuessed([]);
+      setShowExtraHint(false);
+      setRevealedUsed(false);
+      setStepSettled(false);
+      return;
+    }
+
+    const finalRp = Math.max(25, accumulatedRp);
+    const perfectNote = perfectCount > 0 ? ` (${perfectCount} kusursuz dal bonusu!)` : "";
+    onComplete({
+      rpEarned: finalRp,
+      summary: `3 kelimelik Zeytin Dalı serisinde ${solvedCount}/${series.length} kelimeyi açtın${perfectNote}.`,
+      preferredCardId: entry?.cardId,
+    });
+  };
+
+  if (!entry) return null;
+
+  // 6 yapraklı Zeytin Dalı (her yanlış harfte 1 yaprak sonbahar tonuna dönüp süzülür)
   const leaves = [
-    { cx: 66, cy: 52, rot: -35 },
-    { cx: 92, cy: 36, rot: -15 },
-    { cx: 120, cy: 28, rot: 12 },
-    { cx: 80, cy: 68, rot: 25 },
-    { cx: 112, cy: 58, rot: 35 },
-    { cx: 142, cy: 40, rot: -5 },
+    { cx: 58, cy: 56, rot: -34 },
+    { cx: 88, cy: 38, rot: -18 },
+    { cx: 120, cy: 28, rot: -4 },
+    { cx: 78, cy: 70, rot: 26 },
+    { cx: 112, cy: 58, rot: 34 },
+    { cx: 148, cy: 40, rot: 14 },
   ];
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.hud}>
-        <span>Kalan Yaprak: {Math.max(0, MAX_WRONG - wrongCount)} / {MAX_WRONG}</span>
-        <span className={styles.hudPill}>{letters.length} Harf</span>
+      <div className={styles.hangmanTopBar}>
+        <div className={styles.presetRow}>
+          {(
+            [
+              { id: "all", label: "Tümü" },
+              { id: "filistin", label: "Filistin" },
+              { id: "dogu_turkistan", label: "Doğu Türkistan" },
+            ] as const
+          ).map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={`${styles.presetBtn} ${regionFilter === r.id ? styles.presetBtnActive : ""}`}
+              onClick={() => changeRegion(r.id)}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+        <span className={styles.hudPill}>
+          Kelime {step + 1}/{series.length} · Yaprak {Math.max(0, MAX_WRONG - wrongCount)}/{MAX_WRONG}
+        </span>
       </div>
 
       <div className={styles.oliveWrap}>
-        <svg width="200" height="88" viewBox="0 0 200 88" aria-label="6 yapraklı zeytin dalı">
+        <svg width="216" height="96" viewBox="0 0 216 96" aria-label="6 yapraklı zeytin dalı">
           <path
-            d="M28 72 Q96 52 166 26"
+            d="M22 76 Q96 52 178 24"
             fill="none"
             stroke="#8b6f3d"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
+          <circle cx="102" cy="54" r="3.5" fill="#14532d" opacity="0.8" />
+          <circle cx="136" cy="40" r="3.5" fill="#14532d" opacity="0.8" />
           {leaves.map((lf, idx) => {
             const faded = idx < wrongCount;
             return (
-              <ellipse
+              <g
                 key={idx}
-                cx={lf.cx}
-                cy={lf.cy}
-                rx="13"
-                ry="6"
-                transform={`rotate(${lf.rot} ${lf.cx} ${lf.cy})`}
-                fill={faded ? "#94a3b8" : "#0d9488"}
-                opacity={faded ? 0.25 : 0.95}
-              />
+                className={`${styles.oliveLeafGroup} ${faded ? styles.oliveLeafFaded : ""}`}
+              >
+                <ellipse
+                  cx={lf.cx}
+                  cy={lf.cy}
+                  rx="14"
+                  ry="6.5"
+                  transform={`rotate(${lf.rot} ${lf.cx} ${lf.cy})`}
+                  fill={faded ? "#b48a34" : "#0d9488"}
+                />
+                <line
+                  x1={lf.cx - 8}
+                  y1={lf.cy}
+                  x2={lf.cx + 8}
+                  y2={lf.cy}
+                  transform={`rotate(${lf.rot} ${lf.cx} ${lf.cy})`}
+                  stroke="rgba(255,255,255,0.45)"
+                  strokeWidth="1"
+                />
+              </g>
             );
           })}
         </svg>
 
+        <div className={styles.hangmanMetaRow}>
+          <span className={styles.hangmanTag}>{REGION_LABEL[entry.region]}</span>
+          <span className={styles.hangmanTag}>{entry.category}</span>
+          <span className={`${styles.hangmanTag} ${styles.hangmanTagGold}`}>
+            {DIFF_LABEL[entry.difficulty]}
+          </span>
+        </div>
+
         <div className={styles.hintBanner}>
           <strong>İpucu:</strong> {entry.hint}
+          {showExtraHint && (
+            <div style={{ marginTop: "6px", color: "#0f766e", fontWeight: 600 }}>
+              <strong>Ek İpucu:</strong> {entry.extraHint}
+            </div>
+          )}
         </div>
+
+        {!roundEnded && (
+          <div className={styles.hangmanHelpers}>
+            <button
+              type="button"
+              className={styles.helperBtn}
+              disabled={showExtraHint}
+              onClick={() => setShowExtraHint(true)}
+            >
+              <AppIcon name="bulb" /> {showExtraHint ? "Ek İpucu Açık" : "Ek İpucu"}
+            </button>
+            <button
+              type="button"
+              className={styles.helperBtn}
+              disabled={revealedUsed}
+              onClick={handleRevealLetter}
+            >
+              <AppIcon name="sparkles" /> {revealedUsed ? "Harf Kullanıldı" : "1 Harf Aç (-5 RP)"}
+            </button>
+          </div>
+        )}
 
         <div className={styles.wordSlots} aria-label="Tahmin edilen kelime">
           {letters.map((ch, idx) => (
@@ -116,41 +263,52 @@ export default function AdamAsmacaGame({
           ))}
         </div>
 
-        {isLost && (
-          <div className={styles.feedbackBox} style={{ width: "100%" }}>
-            <strong>Kelime: {entry.word}</strong>
-            Tüm yapraklar soldu — yeni bir kelimeyle tekrar deneyebilirsin.
+        {roundEnded && (
+          <div className={styles.feedbackBox} style={{ width: "100%" }} role="status">
+            <strong>
+              {isWon
+                ? wrongCount === 0 && !revealedUsed
+                  ? `Kusursuz Dal! “${entry.word}” (+15 Bonus RP)`
+                  : `Tebrikler! “${entry.word}”`
+                : `Doğru kelime: ${entry.word}`}
+            </strong>
+            {entry.fact}
           </div>
         )}
 
-        <div className={styles.keyboard}>
-          {TR_ALPHABET.map((ch) => {
-            const used = guessed.includes(ch);
-            const hit = used && letters.includes(ch);
-            const cls = hit
-              ? `${styles.keyBtn} ${styles.keyHit}`
-              : used
-                ? `${styles.keyBtn} ${styles.keyMiss}`
-                : styles.keyBtn;
-            return (
-              <button
-                key={ch}
-                type="button"
-                className={cls}
-                disabled={used || isWon || isLost}
-                onClick={() => pickLetter(ch)}
-              >
-                {ch}
-              </button>
-            );
-          })}
+        <div className={styles.trKeyRows} aria-label="Türkçe klavye">
+          {TR_ROWS.map((row, rowIdx) => (
+            <div key={rowIdx} className={styles.trKeyRow}>
+              {row.map((ch) => {
+                const used = guessed.includes(ch);
+                const hit = used && letters.includes(ch);
+                const cls = hit
+                  ? `${styles.keyBtn} ${styles.keyHit}`
+                  : used
+                    ? `${styles.keyBtn} ${styles.keyMiss}`
+                    : styles.keyBtn;
+                return (
+                  <button
+                    key={ch}
+                    type="button"
+                    className={cls}
+                    disabled={used || roundEnded}
+                    onClick={() => pickLetter(ch)}
+                  >
+                    {ch}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 
-      {isLost && (
+      {roundEnded && (
         <div className={styles.actionRow}>
-          <button type="button" className={styles.primaryBtn} onClick={nextWord}>
-            Yeni Kelime
+          <button type="button" className={styles.primaryBtn} onClick={handleNextOrFinish}>
+            {step < series.length - 1 ? "Sonraki Kelime" : "Seriyi Bitir & RP Al"}{" "}
+            <AppIcon name="arrow-right" />
           </button>
         </div>
       )}

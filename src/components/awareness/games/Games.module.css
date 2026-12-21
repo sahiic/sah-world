@@ -234,6 +234,99 @@
   opacity: 0.55;
 }
 
+/* Zeytin Dalı v2 — 3 satırlı Türkçe klavye, yaprak solma animasyonu & yardımcılar */
+.oliveLeafGroup {
+  transition: transform 0.45s ease, opacity 0.45s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.oliveLeafFaded {
+  opacity: 0.24;
+  transform: translateY(14px) rotate(18deg) scale(0.86);
+}
+
+.hangmanTopBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hangmanMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hangmanTag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.1);
+  color: #0f766e;
+}
+
+.hangmanTagGold {
+  background: rgba(197, 160, 89, 0.18);
+  color: #926c21;
+}
+
+.hangmanHelpers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.helperBtn {
+  border-radius: 999px;
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  background: rgba(197, 160, 89, 0.1);
+  color: #85611a;
+  font-size: 11.5px;
+  font-weight: 750;
+  padding: 6px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+}
+
+.helperBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trKeyRows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.trKeyRow {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.trKeyRow .keyBtn {
+  flex: 1 1 0;
+  max-width: 44px;
+  min-width: 26px;
+  padding: 0 2px;
+}
+
+:global([data-theme="dark"]) .helperBtn {
+  color: #f3d999;
+  background: rgba(197, 160, 89, 0.16);
+}
+
 /* ═══ 4. 2048 BİRLEŞTİRME (ZEYTİN BÜYÜT) ═══ */
 .board2048 {
   display: grid;
