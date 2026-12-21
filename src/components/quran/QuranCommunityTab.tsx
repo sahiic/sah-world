@@ -1,15 +1,11 @@
 "use client";
 
 import AppointmentsView from "./AppointmentsView";
-import SectionSkeleton from "@/components/ui/SectionSkeleton";
-import dynamic from "next/dynamic";
-import { useState } from "react";
+import HocaManagement from "./HocaManagement";
+import PeerMatching from "./PeerMatching";
 import TabSkeleton from "./TabSkeleton";
+import TeacherDiscovery from "./TeacherDiscovery";
 import type { QuranController } from "./useQuranCompanion";
-
-const TeacherDiscovery = dynamic(() => import("./TeacherDiscovery"), { loading: () => <SectionSkeleton /> });
-const PeerMatching = dynamic(() => import("./PeerMatching"), { loading: () => <SectionSkeleton /> });
-const HocaManagement = dynamic(() => import("./HocaManagement"), { loading: () => <SectionSkeleton /> });
 
 interface QuranCommunityTabProps {
   controller: QuranController;
@@ -42,7 +38,6 @@ export default function QuranCommunityTab({
     tab,
     ownedHoca,
   } = controller;
-  const [managementLoaded, setManagementLoaded] = useState(tab === "manage");
   return (
     <>
       {" "}
@@ -123,17 +118,15 @@ export default function QuranCommunityTab({
             )}
           </section>
           {(isHoca || isAdmin) && (
-            <details className="qc-module-details" open={tab === "manage"} onToggle={event => {
-              if (event.currentTarget.open) setManagementLoaded(true);
-            }}>
+            <details className="qc-module-details" open={tab === "manage"}>
               <summary>Hoca yönetimi</summary>
-              {(managementLoaded || tab === "manage") && <HocaManagement
+              <HocaManagement
                 teachers={teachers}
                 ownedHoca={ownedHoca}
                 appointments={appointments}
                 isAdmin={isAdmin}
                 onReload={load}
-              />}
+              />
             </details>
           )}
         </>

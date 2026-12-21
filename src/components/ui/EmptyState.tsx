@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { AppIcon } from "./AppIcon";
 
 export interface EmptyStateProps {
@@ -11,7 +10,7 @@ export interface EmptyStateProps {
   action?: { label: string; onClick: () => void };
 }
 
-export default memo(function EmptyState({
+export default function EmptyState({
   icon,
   title,
   description,
@@ -39,4 +38,4 @@ export default memo(function EmptyState({
       )}
     </div>
   );
-});
+}

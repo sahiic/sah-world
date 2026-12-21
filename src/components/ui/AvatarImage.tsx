@@ -1,9 +1,6 @@
-"use client";
-
 import Image from "next/image";
-import { memo, useState } from "react";
 
-export default memo(function AvatarImage({
+export default function AvatarImage({
   src,
   alt = "",
   className,
@@ -16,24 +13,20 @@ export default memo(function AvatarImage({
   size?: number;
   priority?: boolean;
 }) {
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  const fallback = !src || failedSource === src;
-  const imageSource = fallback ? "/avatar-fallback.svg" : src;
   const unoptimized =
-    imageSource.startsWith("https://api.dicebear.com/") ||
-    /\.svg(?:$|[?#])/i.test(imageSource);
+    src.startsWith("https://api.dicebear.com/") ||
+    /\.svg(?:$|[?#])/i.test(src);
 
   return (
     <Image
-      src={imageSource}
+      src={src}
       alt={alt}
       className={className}
       width={size}
       height={size}
       sizes={`${size}px`}
-      preload={priority}
+      priority={priority}
       unoptimized={unoptimized}
-      onError={() => { if (!fallback) setFailedSource(src); }}
     />
   );
-});
+}

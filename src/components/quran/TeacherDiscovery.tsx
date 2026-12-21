@@ -68,19 +68,17 @@ export default function TeacherDiscovery({
                       : "Çevrimiçi bilgisi paylaşılmıyor"}
                   </span>
                 )}
-              </div>
-              <p>{teacher.bio}</p>
+                <p>{teacher.bio}</p>
                 <div className="hoca-tags">
                   {teacher.specialties.map((tag) => (
                     <span key={tag}>{tag}</span>
                   ))}
                 </div>
-              <footer className="hoca-actions">
-              <button type="button" onClick={() => setProfileTeacher(teacher)}>
+              </div>
+              <button onClick={() => setProfileTeacher(teacher)}>
                 Profili incele <AppIcon name="user" />
               </button>
               <button
-                type="button"
                 onClick={() => setSelected(teacher)}
                 disabled={Boolean(teacher.is_placeholder)}
                 title={
@@ -92,7 +90,6 @@ export default function TeacherDiscovery({
                 {teacher.is_placeholder ? "Örnek profil" : "Randevu al"}{" "}
                 <AppIcon name="arrow-right" />
               </button>
-              </footer>
             </article>
           ))}
         </div>
