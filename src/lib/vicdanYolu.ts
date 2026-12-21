@@ -2,6 +2,7 @@ import { AWARENESS_CONTENT_FALLBACK, type Geography } from "@/lib/awareness";
 import { BOYCOTT_ITEMS } from "@/lib/boycottData";
 
 export type MiniGameId =
+  | "duello"
   | "boykot-sec"
   | "hafiza"
   | "adam-asmaca"
@@ -69,6 +70,15 @@ export const VICDAN_RANKS: VicdanRank[] = [
 ];
 
 export const MINI_GAMES: MiniGameMeta[] = [
+  {
+    id: "duello",
+    title: "Bilgi Düellosu (1v1)",
+    subtitle: "Online 1v1 • 5 soru × 12 sn",
+    desc: "Canlı eşleşme veya 4 haneli arkadaş odasıyla hızlı ve doğru cevap yarışına gir.",
+    icon: "swords",
+    rpReward: 75,
+    duration: "1 dk",
+  },
   {
     id: "boykot-sec",
     title: "Boykot Dedektifi",

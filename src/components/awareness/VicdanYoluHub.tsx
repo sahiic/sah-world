@@ -27,6 +27,7 @@ import {
 } from "@/lib/vicdanYolu";
 import styles from "./VicdanYoluHub.module.css";
 
+const BilgiDuellosuGame = dynamic(() => import("./games/BilgiDuellosuGame"), { ssr: false });
 const BoykotSecGame = dynamic(() => import("./games/BoykotSecGame"), { ssr: false });
 const HafizaGame = dynamic(() => import("./games/HafizaGame"), { ssr: false });
 const AdamAsmacaGame = dynamic(() => import("./games/AdamAsmacaGame"), { ssr: false });
@@ -44,6 +45,7 @@ export default function VicdanYoluHub({
   const user = useAuthStore((s) =>
     s.session?.access_token === "mock-token" ? null : s.session?.user ?? null,
   );
+  const profileName = useAuthStore((s) => s.profile?.display_name || "SAHİ Üyesi");
   const addXP = useJourneyStore((s) => s.addXP);
 
   const [state, setState] = useState<VicdanYoluState>(defaultVicdanState);
@@ -219,7 +221,7 @@ export default function VicdanYoluHub({
       <section className={styles.heroBanner}>
         <div>
           <span className={styles.eyebrow}>
-            <AppIcon name="plant" /> VİCDAN YOLU · 5 MİNİ OYUN
+            <AppIcon name="plant" /> VİCDAN YOLU · 6 MİNİ OYUN
           </span>
           <h2 className={styles.heroTitle}>Oynayarak Öğren, Hafızayı Taze Tut</h2>
           <p className={styles.heroDesc}>
@@ -292,7 +294,7 @@ export default function VicdanYoluHub({
       <section className={styles.sectionBlock}>
         <div className={styles.sectionHead}>
           <div>
-            <h3>5 Mini Oyun</h3>
+            <h3>Mini Oyunlar &amp; 1v1 Düello</h3>
             <p>
               Boykot havuzunda {BOYCOTT_GAME_POOL.length} doğrulanmış marka ve{" "}
               {KNOWLEDGE_CARDS.length} bilgi kartı oyun motoruna bağlı.
@@ -562,6 +564,15 @@ export default function VicdanYoluHub({
                   </>
                 ) : (
                   <>
+                    {activeGame.id === "duello" && (
+                      <BilgiDuellosuGame
+                        key={gameRunKey}
+                        playerName={profileName}
+                        rankLabel={rankInfo.fullName}
+                        userId={user?.id}
+                        onComplete={(p) => void completeMiniGame(activeGame, p)}
+                      />
+                    )}
                     {activeGame.id === "boykot-sec" && (
                       <BoykotSecGame
                         key={gameRunKey}
