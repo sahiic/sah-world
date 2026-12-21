@@ -23,27 +23,16 @@
 .jump:hover { color: white; background: #ffffff09; }
 .experience { position: relative; z-index: 1; width: 100%; margin: auto; padding: 26px 0 10px; text-align: center; }
 .reveal { position: relative; isolation: isolate; }
-.starfield { position: absolute; z-index: -1; top: 50%; left: 50%; width: calc(100% + 200px); height: calc(100% + 440px); transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
-.star { opacity: var(--star-opacity); animation: starTwinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite alternate; }
-.brightStar { opacity: var(--star-opacity); animation: starTwinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite alternate; }
-.motif { position: relative; width: min(100%, 54svh, 540px); margin: 0 auto; aspect-ratio: 1; animation: qiblaDrift 12s ease-in-out infinite; }
+.starfield { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.motifFadeIn { animation: motifEnter 650ms ease-out both; }
+.motif { position: relative; width: min(100%, 54svh, 540px); margin: 0 auto; aspect-ratio: 1; }
 .motif svg { display: block; width: 100%; height: 100%; }
-.orientation { transform: rotate(var(--qibla-rotation)); transform-box: view-box; transform-origin: center; transition: transform 700ms cubic-bezier(.22, .68, .3, 1); }
+.orientation { transform: rotate(var(--qibla-rotation)); transform-origin: 260px 260px; transition: transform 600ms ease-out; }
 .boundary { fill: none; stroke: #bcb6e14d; stroke-width: .7; }
-.thread {
-  stroke-width: .85; vector-effect: non-scaling-stroke; opacity: var(--thread-opacity);
-  stroke-dasharray: 1; stroke-dashoffset: 0;
-  animation: drawThread 950ms cubic-bezier(.22, .68, .3, 1) var(--draw-delay) both;
-}
 .points { fill: #e2d9ff8c; }
 .quote { margin: 24px auto 8px; max-width: 680px; font-size: clamp(25px, 2.1vw, 38px); line-height: 1.32; letter-spacing: -.045em; font-weight: 450; text-wrap: balance; }
 .quoteLine { display: flex; justify-content: center; min-height: 1.32em; }
 .quoteAccent { color: #c7b7ff; }
-.lineFrame { display: inline-grid; }
-.quoteMeasure, .typedLine { grid-area: 1 / 1; white-space: pre; }
-.quoteMeasure { visibility: hidden; }
-.typedLine { justify-self: start; }
-.caret { display: inline-block; width: 2px; height: .82em; margin-left: 2px; vertical-align: -.04em; border-radius: 2px; background: currentColor; animation: caretBlink 850ms steps(1, end) infinite; }
 .replay {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   width: 44px; height: 44px; margin-top: 8px; padding: 0; border: 1px solid transparent; border-radius: 100px;
@@ -60,10 +49,7 @@
 .page :global(.login-privacy-note) { font-size: 12px; }
 .page :global(.login-separator) { font-size: 11px; }
 .page :global(.login-email-row button) { font-size: 12px; min-height: 48px; }
-@keyframes drawThread { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: var(--thread-opacity); } }
-@keyframes starTwinkle { from { opacity: .2; } to { opacity: var(--star-opacity); } }
-@keyframes qiblaDrift { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -7px, 0); } }
-@keyframes caretBlink { 0%, 48% { opacity: 1; } 49%, 100% { opacity: 0; } }
+@keyframes motifEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 1001px) and (max-height: 850px) {
   .story { padding-top: 24px; }
   .experience { padding-top: 16px; }
@@ -77,6 +63,7 @@
   .motif { width: min(100%, 420px); }
   .quote { font-size: 30px; margin-top: 20px; }
   .page :global(.login-panel) { padding: 32px 24px 48px; }
+  .page :global(.login-card) { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (max-width: 520px) {
   .story { padding: 18px 20px 22px; }
@@ -88,8 +75,7 @@
   .page :global(.login-card) { padding: 24px; border-radius: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .thread, .star, .brightStar, .motif, .caret { animation: none !important; }
+  .motifFadeIn { animation: none !important; }
   .orientation { transition: none; }
-  .thread { stroke-dashoffset: 0 !important; }
   .replay { transition: none; }
 }
