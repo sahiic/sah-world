@@ -1,125 +1,222 @@
 /* ============================================================
-   ACHIEVEMENT SYSTEM — Badge Gallery & Streak Indicator
+   ACHIEVEMENT SYSTEM — Badge Gallery & Streak Indicator (SAHİ Emerald)
    ============================================================ */
 
-.badge-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-
-.badge-card{
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:20px 12px 16px;border-radius:16px;text-align:center;
-  background:var(--core-surface,#fff);
-  box-shadow:inset 0 0 0 1px var(--core-line,rgba(0,0,0,.08));
-  transition:transform .18s,box-shadow .18s
+.badge-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
 }
-.badge-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.06),inset 0 0 0 1px var(--core-line,rgba(0,0,0,.08))}
 
-.badge-card.locked .badge-icon{filter:grayscale(.7)}
-.badge-card.locked .badge-icon{background:var(--core-bg-muted,#f1f3f5)}
-
-.badge-icon{
-  width:52px;height:52px;border-radius:14px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:24px;transition:background .2s
+.badge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 14px 16px;
+  border-radius: 16px;
+  text-align: center;
+  background: #f9fcfb;
+  border: 1px solid rgba(0, 105, 80, 0.13);
+  transition: transform 0.18s, box-shadow 0.18s;
 }
-.badge-icon.bronze{background:rgba(205,127,50,.12);color:#cd7f32}
-.badge-icon.silver{background:rgba(119,136,153,.12);color:#778899}
-.badge-icon.gold{background:rgba(197,160,89,.12);color:#c5a059}
 
-.badge-card strong{font-size:13px;font-weight:700;color:var(--core-heading,#111827);line-height:1.3}
-.badge-card p{font-size:11px;color:var(--core-muted,#6f7c94);line-height:1.4;margin:0}
-
-.badge-progress{
-  width:100%;height:4px;border-radius:2px;
-  background:var(--core-line,rgba(0,0,0,.08));
-  overflow:hidden;margin-top:4px
+.badge-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 42, 31, 0.06);
 }
-.badge-progress-fill{height:100%;border-radius:2px;transition:width .4s ease}
-.badge-progress-fill.bronze{background:#cd7f32}
-.badge-progress-fill.silver{background:#778899}
-.badge-progress-fill.gold{background:#c5a059}
 
-.badge-progress-label{font-size:10px;color:var(--core-muted,#6f7c94);margin-top:2px}
+.badge-card.locked .badge-icon {
+  filter: grayscale(0.65);
+  background: #edf3f0;
+  color: #5c7068;
+}
+
+.badge-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: background 0.2s;
+}
+
+.badge-icon.bronze { background: rgba(205, 127, 50, 0.12); color: #b5651d; }
+.badge-icon.silver { background: rgba(0, 155, 119, 0.12); color: #006950; }
+.badge-icon.gold { background: rgba(197, 160, 89, 0.15); color: #9a6e1e; }
+
+.badge-card strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sah-ink, #111a16);
+  line-height: 1.3;
+}
+
+.badge-card p {
+  font-size: 12px;
+  color: #4f645c;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.badge-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e4eee9;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.badge-progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+.badge-progress-fill.bronze { background: #cd7f32; }
+.badge-progress-fill.silver { background: #009b77; }
+.badge-progress-fill.gold { background: #c5a059; }
+
+.badge-progress-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f645c;
+  margin-top: 2px;
+}
 
 /* Streak card */
-.streak-overview{
-  display:flex;align-items:center;gap:16px;
-  padding:16px 20px;border-radius:16px;
-  background:linear-gradient(135deg,rgba(79,70,229,.06),rgba(124,58,237,.04));
-  box-shadow:inset 0 0 0 1px rgba(79,70,229,.1)
+.streak-overview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(0, 155, 119, 0.08), rgba(197, 160, 89, 0.06));
+  border: 1px solid rgba(0, 105, 80, 0.15);
 }
-.streak-flame{font-size:32px;color:var(--palette-amber-500)}
-.streak-numbers{display:flex;gap:20px}
-.streak-stat{display:flex;flex-direction:column}
-.streak-stat strong{font-size:24px;font-weight:800;color:var(--core-heading,#111827);line-height:1}
-.streak-stat small{font-size:11px;color:var(--core-muted,#6f7c94);margin-top:2px}
+
+.streak-flame {
+  font-size: 30px;
+  color: #d97706;
+}
+
+.streak-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 22px;
+}
+
+.streak-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.streak-stat strong {
+  font-size: 23px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--sah-ink, #111a16);
+  line-height: 1.05;
+}
+
+.streak-stat small {
+  font-size: 12px;
+  color: #4f645c;
+  margin-top: 3px;
+}
 
 /* Section header */
-.badge-section-title{
-  display:flex;align-items:center;gap:8px;
-  font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-  color:var(--core-muted,#6f7c94);margin:20px 0 8px
-}
-.badge-section-title::after{
-  content:'';flex:1;height:1px;background:var(--core-line,rgba(0,0,0,.08))
+.badge-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4f645c;
+  margin: 20px 0 10px;
 }
 
-.badge-count{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;
-  background:rgba(79,70,229,.08);color:var(--brand-primary)
+.badge-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 105, 80, 0.12);
+}
+
+.badge-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e7f6ef;
+  color: #006950;
 }
 
 /* ============================================================
-   DARK MODE
+   DARK MODE — Botanical Forest
    ============================================================ */
-[data-theme="dark"] .badge-card{
-  background:rgba(20,27,47,.96);
-  box-shadow:inset 0 0 0 1px rgba(199,210,254,.08)
+[data-theme="dark"] .badge-card {
+  background: #142c25;
+  border-color: rgba(110, 231, 183, 0.16);
 }
-[data-theme="dark"] .badge-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.3),inset 0 0 0 1px rgba(199,210,254,.12)}
-[data-theme="dark"] .badge-card strong{color:var(--palette-indigo-50)}
-[data-theme="dark"] .badge-card p{color:var(--palette-slate-400)}
-[data-theme="dark"] .badge-card.locked .badge-icon{background:rgba(30,38,60,.8)}
-[data-theme="dark"] .badge-progress{background:rgba(199,210,254,.06)}
 
-[data-theme="dark"] .streak-overview{
-  background:linear-gradient(135deg,rgba(79,70,229,.12),rgba(124,58,237,.08));
-  box-shadow:inset 0 0 0 1px rgba(79,70,229,.2)
+[data-theme="dark"] .badge-card strong,
+[data-theme="dark"] .streak-stat strong {
+  color: #f4faf7;
 }
-[data-theme="dark"] .streak-stat strong{color:var(--palette-indigo-50)}
-[data-theme="dark"] .streak-stat small{color:var(--palette-slate-400)}
-[data-theme="dark"] .badge-section-title{color:var(--palette-slate-400)}
-[data-theme="dark"] .badge-section-title::after{background:rgba(199,210,254,.06)}
-[data-theme="dark"] .badge-count{background:rgba(99,102,241,.15);color:#a5b4fc}
 
-/* ============================================================
-   SAH WORLD THEME OVERRIDES
-   ============================================================ */
-.core-app .badge-icon.bronze{background:rgba(205,127,50,.1);color:#cd7f32}
-.core-app .badge-icon.silver{background:rgba(0,155,119,.1);color:var(--palette-sah-emerald)}
-.core-app .badge-icon.gold{background:rgba(197,160,89,.12);color:#c5a059}
-
-.core-app .streak-overview{
-  background:linear-gradient(135deg,rgba(0,155,119,.06),rgba(197,160,89,.04));
-  box-shadow:inset 0 0 0 1px rgba(0,155,119,.12)
+[data-theme="dark"] .badge-card p,
+[data-theme="dark"] .badge-progress-label,
+[data-theme="dark"] .streak-stat small,
+[data-theme="dark"] .badge-section-title {
+  color: #b5cfc5;
 }
-.core-app .badge-count{background:rgba(0,155,119,.1);color:#00664f}
 
-.core-app .badge-progress-fill.silver{background:var(--palette-sah-emerald)}
-
-[data-theme="dark"] .core-app .streak-overview{
-  background:linear-gradient(135deg,rgba(0,155,119,.12),rgba(197,160,89,.06));
-  box-shadow:inset 0 0 0 1px rgba(0,155,119,.2)
+[data-theme="dark"] .badge-card.locked .badge-icon {
+  background: #18352d;
+  color: #88a89d;
 }
-[data-theme="dark"] .core-app .badge-count{background:rgba(0,155,119,.15);color:#8ff2d2}
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media(max-width:620px){
-  .badge-gallery{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-  .badge-card{padding:16px 10px 12px}
-  .badge-icon{width:44px;height:44px;font-size:20px}
-  .streak-overview{flex-direction:column;align-items:flex-start;gap:12px}
-  .streak-numbers{gap:16px}
+[data-theme="dark"] .badge-progress {
+  background: rgba(110, 231, 183, 0.14);
+}
+
+[data-theme="dark"] .streak-overview {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(197, 160, 89, 0.08));
+  border-color: rgba(110, 231, 183, 0.22);
+}
+
+[data-theme="dark"] .badge-section-title::after {
+  background: rgba(110, 231, 183, 0.14);
+}
+
+[data-theme="dark"] .badge-count {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+@media (max-width: 620px) {
+  .badge-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .badge-card {
+    padding: 15px 10px 13px;
+  }
+  .badge-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+  .streak-overview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .streak-numbers {
+    gap: 14px 18px;
+  }
 }

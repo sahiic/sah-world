@@ -50,18 +50,88 @@ export function FocusScenePicker({ backgroundId, onSelect, compact = false }: {
   );
 }
 
-export function FocusPresets({ minutes, disabled, onSelect }: {
+export type PrayerFocusPreset = {
+  minutes: number;
+  prayerName: string;
+  toLabel: string;
+  clockTime: string;
+  city: string;
+  inRange: boolean;
+};
+
+export function FocusPresets({
+  minutes,
+  isStopwatch = false,
+  disabled,
+  prayerPreset,
+  onSelect,
+  onSelectStopwatch,
+}: {
   minutes: number | null;
+  isStopwatch?: boolean;
   disabled: boolean;
+  prayerPreset?: PrayerFocusPreset | null;
   onSelect: (minutes: number) => void;
+  onSelectStopwatch?: () => void;
 }) {
+  const standardPresets = [
+    { minutes: 25, label: "Kısa odak" },
+    { minutes: 50, label: "Derin ders" },
+    { minutes: 90, label: "Uzun akış" },
+  ];
+  const isPrayerSelected =
+    Boolean(prayerPreset?.inRange) &&
+    !isStopwatch &&
+    minutes === prayerPreset?.minutes &&
+    !standardPresets.some((p) => p.minutes === minutes);
+
   return (
-    <div className={styles.presets} role="group" aria-label="Hızlı odak süreleri">
-      {[{ minutes: 25, label: "Kısa odak" }, { minutes: 50, label: "Derin çalışma" }, { minutes: 90, label: "Uzun akış" }].map((preset) => (
-        <button key={preset.minutes} type="button" className={minutes === preset.minutes ? styles.presetSelected : ""} disabled={disabled} aria-pressed={minutes === preset.minutes} onClick={() => onSelect(preset.minutes)}>
-          <strong>{preset.minutes} dk</strong><small>{preset.label}</small>
-        </button>
-      ))}
+    <div className={styles.presetsStack}>
+      <div className={styles.presets} role="group" aria-label="Hızlı odak süreleri">
+        {standardPresets.map((preset) => (
+          <button
+            key={preset.minutes}
+            type="button"
+            className={!isStopwatch && minutes === preset.minutes ? styles.presetSelected : ""}
+            disabled={disabled}
+            aria-pressed={!isStopwatch && minutes === preset.minutes}
+            onClick={() => onSelect(preset.minutes)}
+          >
+            <strong>{preset.minutes} dk</strong>
+            <small>{preset.label}</small>
+          </button>
+        ))}
+        {onSelectStopwatch && (
+          <button
+            type="button"
+            className={isStopwatch ? styles.presetSelected : ""}
+            disabled={disabled}
+            aria-pressed={isStopwatch}
+            onClick={onSelectStopwatch}
+          >
+            <strong>Serbest</strong>
+            <small>Açık sayaç</small>
+          </button>
+        )}
+        {prayerPreset?.inRange && (
+          <button
+            type="button"
+            className={`${styles.prayerPresetBtn} ${isPrayerSelected ? styles.presetSelected : ""}`}
+            disabled={disabled}
+            aria-pressed={isPrayerSelected}
+            onClick={() => onSelect(prayerPreset.minutes)}
+            title={`${prayerPreset.city} · ${prayerPreset.prayerName} vakti ${prayerPreset.clockTime}`}
+          >
+            <strong>🕌 {prayerPreset.minutes} dk</strong>
+            <small>{prayerPreset.toLabel} ({prayerPreset.clockTime})</small>
+          </button>
+        )}
+      </div>
+      {prayerPreset && !prayerPreset.inRange && (
+        <p className={styles.prayerHintPill}>
+          🕌 Sıradaki vakit: <strong>{prayerPreset.prayerName}</strong> ({prayerPreset.clockTime} · {prayerPreset.city})
+        </p>
+      )}
     </div>
   );
 }

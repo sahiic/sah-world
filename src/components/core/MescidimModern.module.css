@@ -1,0 +1,1307 @@
+.root {
+  width: 100%;
+  max-width: 1020px;
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--sah-ink, #111a16);
+}
+
+/* Single authoritative header */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.headerCopy {
+  min-width: 0;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--sah-primary-mid, #007d5f);
+}
+
+.kickerIcon {
+  position: static !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: currentColor !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: clamp(24px, 3.2vw, 34px);
+  line-height: 1.16;
+  color: var(--sah-ink, #111a16);
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #e6f5ee;
+  border: 1px solid rgba(0, 105, 80, 0.24);
+  color: var(--sah-primary, #006950);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 4-Tab Calm Segmented Bar */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #edf4f1;
+  border: 1px solid rgba(0, 105, 80, 0.12);
+}
+
+.tabBtn {
+  min-height: 44px;
+  padding: 8px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #465a52;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.tabBtnActive {
+  background: #ffffff;
+  color: var(--sah-primary, #006950);
+  box-shadow: 0 5px 16px rgba(0, 45, 34, 0.09);
+}
+
+/* Tab 1: Prayer Times (3-Second Rule Hero) */
+.prayerHero {
+  position: relative;
+  border-radius: 24px;
+  padding: 22px 24px;
+  background: linear-gradient(155deg, #063d31 0%, #095242 56%, #052c24 100%);
+  color: #f4faf7;
+  box-shadow: 0 16px 40px rgba(4, 42, 33, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+}
+
+.prayerTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.locationPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.locationPill:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.dateMeta {
+  font-size: 12.5px;
+  color: rgba(226, 245, 237, 0.86);
+  font-weight: 500;
+}
+
+.notifyBtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  color: #e8f7f1;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.notifyBtnActive {
+  background: #10b981;
+  border-color: #34d399;
+  color: #03221a;
+}
+
+.countdownBlock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.nextLabel {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #a7f3d0;
+}
+
+.nextTitle {
+  margin: 4px 0 2px;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: clamp(26px, 3.6vw, 36px);
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.nextSub {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(226, 245, 237, 0.84);
+}
+
+.countdownClock {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.progressWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.progressLabels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: rgba(226, 245, 237, 0.85);
+}
+
+.progressTrack {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #fcd34d);
+  transition: width 300ms ease;
+}
+
+/* 6 Prayer Grid */
+.prayerGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.prayerCell {
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.prayerCellActive {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(167, 243, 208, 0.4);
+}
+
+.prayerCellNext {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #063d31;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.prayerCellIcon {
+  font-size: 17px;
+  opacity: 0.9;
+}
+
+.prayerCellName {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.prayerCellTime {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.prayerCellBadge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+}
+
+.prayerCellNext .prayerCellBadge {
+  background: #e5f5ee;
+  color: #006950;
+}
+
+/* Surface Cards (Calendar, Location, Daily Bridge, Library) */
+.card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 105, 80, 0.13);
+  box-shadow: 0 6px 22px rgba(0, 40, 30, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cardHead h2 {
+  margin: 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: 19px;
+  color: var(--sah-ink, #111a16);
+}
+
+.cardHead p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #51665e;
+}
+
+.pillToggleGroup {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #eef4f1;
+}
+
+.pillToggle {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #485e56;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pillToggleActive {
+  background: #ffffff;
+  color: var(--sah-primary, #006950);
+  box-shadow: 0 2px 8px rgba(0, 40, 30, 0.08);
+}
+
+.sourceFootnote {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #556a62;
+}
+
+/* Daily Asma Bridge inside Vakitler */
+.dailyBridge {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+  background: #f3faf7;
+  color: var(--sah-ink, #111a16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.dailyBridge:hover {
+  background: #e9f6f0;
+  transform: translateY(-1px);
+}
+
+.bridgeLeft {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.bridgeArabic {
+  min-width: 54px;
+  height: 48px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: #064436;
+  color: #a7f3d0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.bridgeCopy strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--sah-ink, #111a16);
+}
+
+.bridgeCopy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #4f645c;
+}
+
+.bridgeAction {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sah-primary, #006950);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Location Picker Card */
+.locationCard {
+  padding: 20px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.locationForm {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.searchInputWrap {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: #f4f8f6;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+}
+
+.searchInputWrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sah-ink, #111a16);
+  font-size: 14px;
+  outline: none;
+}
+
+.primaryBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sah-primary, #006950);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ghostBtn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(0, 105, 80, 0.2);
+  background: #f5faf8;
+  color: var(--sah-primary, #006950);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.cityPresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cityChip {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 105, 80, 0.18);
+  background: #f6faf8;
+  color: #204539;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cityChip:hover {
+  background: #e5f5ee;
+}
+
+.errorBox {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Calendar Table */
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.calendarTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 520px;
+}
+
+.calendarTable th,
+.calendarTable td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(0, 105, 80, 0.1);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendarTable thead th {
+  font-size: 12px;
+  font-weight: 800;
+  color: #4f645c;
+}
+
+.calendarToday {
+  background: #edf8f3;
+  font-weight: 700;
+}
+
+/* Tab 2: Focused Zikir Sanctuary */
+.zikirShell {
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 105, 80, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 40, 30, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.phraseRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.phraseChip {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+  background: #f5faf8;
+  color: #2f4940;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.phraseChipActive {
+  background: var(--sah-primary, #006950);
+  border-color: var(--sah-primary, #006950);
+  color: #ffffff;
+}
+
+.zikirPhraseDisplay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zikirArabic {
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.5;
+  color: var(--sah-primary, #006950);
+  font-weight: 700;
+}
+
+.zikirMeaning {
+  margin: 0;
+  font-size: 13.5px;
+  color: #51665e;
+}
+
+.zikirRingBtn {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #0b634f 0%, #063b2f 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 18px 42px rgba(5, 59, 47, 0.28);
+  transition: transform 110ms ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.zikirRingBtn:active {
+  transform: scale(0.96);
+}
+
+.zikirRingSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.zikirRingCenter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.zikirCount {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.zikirTargetLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: #a7f3d0;
+}
+
+.zikirTapHint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: rgba(232, 247, 241, 0.8);
+}
+
+.zikirFooter {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 105, 80, 0.12);
+}
+
+.zikirTotal {
+  font-size: 13.5px;
+  color: #465d55;
+}
+
+.zikirTotal strong {
+  color: var(--sah-primary, #006950);
+  font-variant-numeric: tabular-nums;
+}
+
+.zikirQuote {
+  margin: 0;
+  font-size: 13px;
+  color: #546961;
+  font-style: italic;
+}
+
+/* Tab 3 & 4: Clean Asma & Dua Studio */
+.dailyAsmaHero {
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #063e32 0%, #0b5a48 100%);
+  color: #f4faf7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.dailyAsmaLeft {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dailyAsmaLeft h2 {
+  margin: 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: clamp(24px, 3.2vw, 32px);
+  color: #ffffff;
+}
+
+.dailyAsmaLeft p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #d7efe6;
+  line-height: 1.55;
+}
+
+.dailyAsmaQuote {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid #34d399;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 0 12px 12px 0;
+  font-size: 13.5px;
+  color: #e8f8f2;
+  line-height: 1.55;
+}
+
+.dailyAsmaMark {
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(167, 243, 208, 0.28);
+  display: grid;
+  place-items: center;
+  font-size: 36px;
+  color: #a7f3d0;
+  flex: 0 0 auto;
+}
+
+.heroWhiteBtn {
+  align-self: flex-start;
+  margin-top: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #063e32;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.filterChip {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+  background: #f5faf8;
+  color: #2f4940;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.filterChipActive {
+  background: var(--sah-primary, #006950);
+  border-color: var(--sah-primary, #006950);
+  color: #ffffff;
+}
+
+.asmaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.asmaCard {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 105, 80, 0.13);
+  background: #f9fcfb;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.asmaCard:hover {
+  border-color: rgba(0, 105, 80, 0.34);
+  transform: translateY(-1px);
+}
+
+.asmaCardDaily {
+  background: #edf8f3;
+  border-color: rgba(0, 105, 80, 0.32);
+}
+
+.asmaCardBtn {
+  width: 100%;
+  padding: 16px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.asmaOrder {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sah-primary-mid, #007d5f);
+}
+
+.asmaArabic {
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--sah-ink, #111a16);
+  text-align: right;
+}
+
+.asmaCardBtn h3 {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--sah-ink, #111a16);
+}
+
+.asmaCardBtn p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4f645c;
+}
+
+.favBtn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 105, 80, 0.14);
+  background: #ffffff;
+  color: #6b7f77;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.favBtnActive {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+/* Dua List & Cards */
+.duaList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.duaCard {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 105, 80, 0.13);
+  background: #fbfdfc;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.duaCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.duaTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.duaTag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e9f5ef;
+  color: var(--sah-primary, #006950);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.duaCard h3 {
+  margin: 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--sah-ink, #111a16);
+}
+
+.duaArabic {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #f1f7f4;
+  font-size: 20px;
+  line-height: 1.9;
+  color: #0e2c24;
+  text-align: right;
+}
+
+.duaMeaning {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #243831;
+}
+
+.duaContext {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #546961;
+}
+
+.duaFooter {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 105, 80, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sourceLink {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sah-primary, #006950);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.duaActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.miniActionBtn {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 105, 80, 0.18);
+  background: #ffffff;
+  color: #1f473b;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.miniActionBtnActive {
+  background: #e6f5ee;
+  border-color: var(--sah-primary, #006950);
+  color: var(--sah-primary, #006950);
+}
+
+.miniActionBtn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.duaFavBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 105, 80, 0.14);
+  background: #ffffff;
+  color: #6b7f77;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+/* Respectful Footer Ayah */
+.footerAyah {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f4f9f6;
+  border: 1px solid rgba(0, 105, 80, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footerAyah blockquote {
+  margin: 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #2a4038;
+}
+
+.footerAyah a {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sah-primary, #006950);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.noticeBar {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #e9f6f0;
+  border: 1px solid rgba(0, 105, 80, 0.22);
+  color: var(--sah-primary, #006950);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Dark Theme (Fajr & Isha Eye Comfort) */
+:global([data-theme="dark"]) .root,
+:global([data-theme="dark"]) .title,
+:global([data-theme="dark"]) .cardHead h2,
+:global([data-theme="dark"]) .bridgeCopy strong,
+:global([data-theme="dark"]) .asmaArabic,
+:global([data-theme="dark"]) .asmaCardBtn h3,
+:global([data-theme="dark"]) .duaCard h3 {
+  color: #f4faf7;
+}
+
+:global([data-theme="dark"]) .kicker,
+:global([data-theme="dark"]) .bridgeAction,
+:global([data-theme="dark"]) .asmaOrder,
+:global([data-theme="dark"]) .zikirArabic,
+:global([data-theme="dark"]) .zikirTotal strong,
+:global([data-theme="dark"]) .sourceLink,
+:global([data-theme="dark"]) .footerAyah a {
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .tabs,
+:global([data-theme="dark"]) .pillToggleGroup {
+  background: #0f231d;
+  border-color: rgba(110, 231, 183, 0.15);
+}
+
+:global([data-theme="dark"]) .tabBtn,
+:global([data-theme="dark"]) .pillToggle {
+  color: #a4c3b8;
+}
+
+:global([data-theme="dark"]) .tabBtnActive,
+:global([data-theme="dark"]) .pillToggleActive {
+  background: #1a3b31;
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .card,
+:global([data-theme="dark"]) .locationCard,
+:global([data-theme="dark"]) .zikirShell {
+  background: #10241e;
+  border-color: rgba(110, 231, 183, 0.15);
+}
+
+:global([data-theme="dark"]) .dailyBridge,
+:global([data-theme="dark"]) .asmaCard,
+:global([data-theme="dark"]) .duaCard,
+:global([data-theme="dark"]) .footerAyah {
+  background: #142c25;
+  border-color: rgba(110, 231, 183, 0.16);
+}
+
+:global([data-theme="dark"]) .asmaCardDaily {
+  background: #18382e;
+  border-color: rgba(110, 231, 183, 0.34);
+}
+
+:global([data-theme="dark"]) .duaArabic,
+:global([data-theme="dark"]) .searchInputWrap {
+  background: #0c1d18;
+  border-color: rgba(110, 231, 183, 0.18);
+  color: #e6f6f0;
+}
+
+:global([data-theme="dark"]) .searchInputWrap input {
+  color: #f4faf7;
+}
+
+:global([data-theme="dark"]) .cardHead p,
+:global([data-theme="dark"]) .bridgeCopy small,
+:global([data-theme="dark"]) .sourceFootnote,
+:global([data-theme="dark"]) .zikirMeaning,
+:global([data-theme="dark"]) .zikirTotal,
+:global([data-theme="dark"]) .zikirQuote,
+:global([data-theme="dark"]) .asmaCardBtn p,
+:global([data-theme="dark"]) .duaMeaning,
+:global([data-theme="dark"]) .duaContext,
+:global([data-theme="dark"]) .footerAyah blockquote,
+:global([data-theme="dark"]) .calendarTable thead th {
+  color: #bfd7ce;
+}
+
+:global([data-theme="dark"]) .filterChip,
+:global([data-theme="dark"]) .phraseChip,
+:global([data-theme="dark"]) .cityChip,
+:global([data-theme="dark"]) .ghostBtn,
+:global([data-theme="dark"]) .miniActionBtn,
+:global([data-theme="dark"]) .favBtn,
+:global([data-theme="dark"]) .duaFavBtn {
+  background: #163229;
+  border-color: rgba(110, 231, 183, 0.2);
+  color: #d7efe6;
+}
+
+:global([data-theme="dark"]) .filterChipActive,
+:global([data-theme="dark"]) .phraseChipActive {
+  background: #10b981;
+  border-color: #10b981;
+  color: #03221a;
+}
+
+:global([data-theme="dark"]) .duaTag,
+:global([data-theme="dark"]) .noticeBar,
+:global([data-theme="dark"]) .toast {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(110, 231, 183, 0.26);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .calendarToday {
+  background: rgba(16, 185, 129, 0.15);
+}
+
+:global([data-theme="dark"]) .prayerCellNext {
+  background: #ecfdf5;
+  color: #042c22;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 820px) {
+  .prayerGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .asmaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .duaList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .prayerHero {
+    padding: 16px 14px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+  .prayerTopRow {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .locationPill {
+    min-width: 0;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .locationPill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .notifyBtn {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .card {
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
+  .tabs {
+    gap: 4px;
+    padding: 4px;
+  }
+  .tabBtn {
+    font-size: 12.5px;
+    padding: 8px 4px;
+    gap: 4px;
+    flex-direction: column;
+    min-height: 52px;
+  }
+  .dailyAsmaHero {
+    padding: 18px 16px;
+  }
+  .dailyAsmaMark {
+    width: 82px;
+    height: 82px;
+    font-size: 28px;
+  }
+  .zikirShell {
+    padding: 18px 14px;
+    gap: 13px;
+  }
+  .zikirRingBtn {
+    width: 196px;
+    height: 196px;
+  }
+  .zikirCount {
+    font-size: 44px;
+  }
+}

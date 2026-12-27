@@ -22,14 +22,15 @@
 .journal-workspace button:disabled { cursor: default; }
 .journal-workspace :is(button,input,textarea,select,summary):focus-visible { outline: 3px solid var(--j-accent); outline-offset: 3px; }
 .journal-workspace :is(p,h1,h2,h3) { margin: 0; }
-.journal-workspace .journal-heading { display: flex; align-items: center; gap: 14px; }
-.journal-workspace .journal-heading-icon { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border: 1px solid var(--j-border); border-radius: 16px; color: var(--j-accent); background: var(--j-soft); font-size: 24px; }
+.journal-workspace .journal-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--j-border); }
+.journal-workspace .journal-heading-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.journal-workspace .journal-heading-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; border: 1px solid var(--j-border); border-radius: 14px; color: var(--j-accent); background: var(--j-soft); font-size: 22px; }
 .journal-workspace .journal-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .11em; color: var(--j-muted); }
-.journal-workspace .journal-heading h1 { color: var(--j-ink); font-size: 28px; line-height: 1.2; letter-spacing: -.03em; }
-.journal-workspace .journal-heading p { font-size: 13px; margin-top: 4px; color: var(--j-muted); }
-.journal-workspace .journal-navigation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--j-border); padding-bottom: 0; gap: 12px; }
-.journal-workspace .journal-hub-tabs { display: flex; padding: 4px; gap: 4px; border: 1px solid var(--j-border); border-radius: 13px; background: var(--j-soft); }
-.journal-workspace .journal-hub-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 100px; padding: 8px 14px; border: 0; border-radius: 9px; color: var(--j-muted); background: transparent; font-weight: 650; }
+.journal-workspace .journal-heading h1 { color: var(--j-ink); font-size: 26px; line-height: 1.15; letter-spacing: -.03em; }
+.journal-workspace .journal-heading p { font-size: 13px; margin-top: 2px; color: var(--j-muted); }
+.journal-workspace .journal-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.journal-workspace .journal-hub-tabs { display: flex; padding: 3px; gap: 3px; border: 1px solid var(--j-border); border-radius: 12px; background: var(--j-soft); }
+.journal-workspace .journal-hub-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 88px; padding: 6px 12px; border: 0; border-radius: 9px; color: var(--j-muted); background: transparent; font-weight: 650; font-size: 13.5px; }
 .journal-workspace .journal-hub-tabs button.active { color: var(--j-accent); background: var(--j-surface); box-shadow: 0 1px 4px #183e2610; }
 .journal-workspace .journal-tools { position: relative; margin-left: auto; }
 .journal-workspace .journal-tools-toggle { min-height: 44px; padding: 8px 12px; display: flex; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: 9px; color: var(--j-muted); background: transparent; font-weight: 650; }
@@ -66,11 +67,21 @@
 .journal-workspace .journal-mood-picker button > span { font-size: 20px; }
 .journal-workspace .journal-mood-picker button[aria-pressed=true] { color: var(--j-accent); background: var(--j-soft); border-color: var(--j-accent); font-weight: 700; }
 .journal-workspace .journal-mood-picker button:disabled { cursor: default; }
+.journal-workspace .journal-mode-banner { display: flex; align-items: center; gap: 8px; padding: 9px 12px; margin-bottom: 10px; border: 1px solid var(--j-border); border-radius: 10px; background: var(--j-soft); color: var(--j-ink); font-size: 12.5px; line-height: 1.45; }
+.journal-workspace .journal-mode-banner .app-icon { color: var(--j-accent); flex-shrink: 0; }
+.journal-workspace .journal-quick-chips { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.journal-workspace .journal-quick-chips-label { font-size: 12px; font-weight: 650; color: var(--j-muted); }
+.journal-workspace .journal-quick-chips-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.journal-workspace .journal-context-chip { min-height: 34px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--j-border); background: var(--j-surface); color: var(--j-ink); font-size: 12.5px; font-weight: 600; line-height: 1.25; transition: background .15s ease, border-color .15s ease; }
+.journal-workspace .journal-context-chip.is-trail { border-color: var(--j-accent); background: var(--j-soft); color: var(--j-accent); }
+.journal-workspace .journal-context-chip:hover { background: var(--j-soft); }
+.journal-workspace .journal-context-chip[aria-pressed=true] { background: var(--j-soft); border-color: var(--j-accent); color: var(--j-accent); font-weight: 700; }
 .journal-workspace .journal-main-field { display: block; }
-.journal-workspace .journal-main-field > span, .journal-workspace .journal-field > span { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 650; color: var(--j-ink); }
-.journal-workspace .journal-textarea { width: 100%; min-height: 88px; display: block; resize: vertical; padding: 14px 16px; border: 1px solid var(--j-border); border-radius: 10px; background: var(--j-surface); color: var(--j-ink); font-size: 16px; line-height: 1.7; overflow: hidden; }
+.journal-workspace .journal-main-field > span, .journal-workspace .journal-field > span { display: block; margin: 0 0 6px; font-size: 13.5px; font-weight: 650; color: var(--j-ink); }
+.journal-workspace .journal-textarea { width: 100%; min-height: 88px; display: block; resize: vertical; padding: 14px 16px; border: 1px solid var(--j-border); border-radius: 10px; background: var(--j-surface); color: var(--j-ink); font-size: 16px; line-height: 1.65; overflow: hidden; }
 .journal-workspace .journal-textarea::placeholder { color: var(--j-muted); opacity: .95; }
-.journal-workspace .journal-main-textarea { min-height: 220px; padding: 18px; background: transparent; border-color: transparent; border-top-color: var(--j-border); border-radius: 0; font-size: 18px; }
+.journal-workspace .journal-main-textarea { min-height: 156px; padding: 14px 16px; background: var(--j-surface); border-color: var(--j-border); border-radius: 10px; font-size: 16.5px; }
+.journal-workspace .journal-quick-entry .journal-main-textarea { min-height: 112px; }
 .journal-workspace .journal-main-textarea:focus-visible { background: var(--j-surface); border-radius: 8px; outline-width: 2px; }
 .journal-workspace .journal-textarea[readonly] { resize: none; }
 .journal-workspace .journal-writing-help { margin-top: 4px; font-size: 13px; color: var(--j-muted); }
@@ -174,33 +185,40 @@
 [data-theme="dark"] .journal-workspace .journal-save-button { color: #123626; }
 [data-theme="dark"] .journal-workspace :is(input[type=date], select) { color-scheme: dark; }
 @media(max-width:760px) {
-  .core-app .journal-workspace.journal-hub { gap: 12px; padding-bottom: 24px; }
-  .journal-workspace .journal-heading h1 { font-size: 28px; }
-  .journal-workspace .journal-heading-icon { width: 44px; height: 44px; flex-basis: 44px; border-radius: 12px; }
+  .core-app .journal-workspace.journal-hub { gap: 9px; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .journal-workspace .journal-heading { gap: 8px; padding-bottom: 8px; }
+  .journal-workspace .journal-heading h1 { font-size: 21px; }
+  .journal-workspace .journal-heading-icon { width: 38px; height: 38px; flex-basis: 38px; border-radius: 10px; font-size: 19px; }
   .journal-workspace .journal-eyebrow { font-size: 10px; }
-  .journal-workspace .journal-heading p { font-size: 13px; }
-  .journal-workspace .journal-hub-tabs button { min-width: 80px; padding: 8px 10px; gap: 6px; font-size: 14px; }
+  .journal-workspace .journal-heading p { font-size: 12px; display: none; }
+  .journal-workspace .journal-hub-tabs button { min-width: 70px; min-height: 36px; padding: 5px 10px; gap: 5px; font-size: 13px; }
   .journal-workspace .journal-tools-toggle { padding-inline: 8px; gap: 5px; font-size: 14px; }
+  .journal-workspace .journal-notebook { gap: 9px; }
   .journal-workspace .journal-toolbar { gap: 6px; flex-wrap: nowrap; }
   .journal-workspace .journal-date-controls { gap: 2px; min-width: 0; }
-  .journal-workspace .journal-date-controls label { padding-inline: 4px; }
+  .journal-workspace .journal-date-controls > button { width: 38px; height: 38px; }
+  .journal-workspace .journal-date-controls label { padding-inline: 4px; min-height: 38px; }
   .journal-workspace .journal-date-controls label > span { display: none; }
-  .journal-workspace .journal-date-controls input { width: 116px; font-size: 13px; }
+  .journal-workspace .journal-date-controls input { width: 112px; font-size: 12.5px; }
   .journal-workspace .journal-ritual-control { flex: 0 0 auto; gap: 0; }
-  .journal-workspace .journal-ritual-control button { padding-inline: 7px; font-size: 12px; }
+  .journal-workspace .journal-ritual-control button { padding-inline: 9px; min-height: 36px; font-size: 12.5px; }
   .journal-workspace .journal-ritual-control .app-icon { display: none; }
-  .journal-workspace .journal-editor { padding: 16px; border-radius: 14px; }
-  .journal-workspace .journal-editor-heading { margin-bottom: 10px; gap: 8px; }
-  .journal-workspace .journal-editor-heading > span { font-size: 14px; max-width: 130px; }
-  .journal-workspace .journal-mode-control button { padding: 6px 9px; }
-  .journal-workspace .journal-mood-picker { margin-bottom: 12px; }
-  .journal-workspace .journal-mood-picker > div { gap: 5px; }
-  .journal-workspace .journal-mood-picker button { flex-direction: column; gap: 3px; padding-block: 4px; min-height: 54px; font-size: 12px; line-height: 1.25; }
-  .journal-workspace .journal-mood-picker button > span { line-height: 1; }
-  .journal-workspace .journal-main-textarea { min-height: 170px; font-size: 16px; padding: 14px 2px; }
-  .journal-workspace .journal-save-row { gap: 10px; align-items: center; }
-  .journal-workspace .journal-write-status { font-size: 12px; line-height: 1.5; }
-  .journal-workspace .journal-save-button { min-width: 100px; padding: 10px 14px; }
+  .journal-workspace .journal-editor { padding: 12px; border-radius: 14px; }
+  .journal-workspace .journal-editor-heading { margin-bottom: 8px; gap: 8px; }
+  .journal-workspace .journal-editor-heading > span { font-size: 13.5px; max-width: 140px; }
+  .journal-workspace .journal-mode-control button { min-height: 34px; padding: 4px 10px; font-size: 12.5px; }
+  .journal-workspace .journal-mood-picker { margin-bottom: 9px; }
+  .journal-workspace .journal-mood-picker > div { gap: 4px; }
+  .journal-workspace .journal-mood-picker button { flex-direction: column; gap: 2px; padding-block: 4px; min-height: 48px; font-size: 12px; line-height: 1.2; }
+  .journal-workspace .journal-mood-picker button > span { font-size: 18px; line-height: 1; }
+  .journal-workspace .journal-quick-chips { margin-bottom: 9px; gap: 5px; }
+  .journal-workspace .journal-context-chip { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+  .journal-workspace .journal-main-textarea { min-height: 118px; font-size: 16px; padding: 10px 12px; }
+  .journal-workspace .journal-quick-entry .journal-main-textarea { min-height: 86px; }
+  .journal-workspace .journal-writing-help summary { min-height: 36px; font-size: 12.5px; }
+  .journal-workspace .journal-save-row { margin-top: 10px; padding-top: 10px; gap: 10px; align-items: center; }
+  .journal-workspace .journal-write-status { font-size: 12px; line-height: 1.35; }
+  .journal-workspace .journal-save-button { min-width: 104px; min-height: 42px; padding: 8px 14px; }
   .journal-workspace .journal-wellbeing-fields { grid-template-columns: 1fr; gap: 10px; }
   .journal-workspace .journal-history-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .journal-workspace .journal-filter-row { grid-template-columns: 1fr 1fr; }

@@ -1,14 +1,18 @@
 "use client";
+
 import EmptyState from "@/components/ui/EmptyState";
 import AvatarImage from "@/components/ui/AvatarImage";
+import { QUICK_NUDGES } from "@/lib/communityHub";
 import type { ChatMessageRow } from "@/types/database";
 import type { RosterMember } from "./CommunityView";
+import styles from "./CommunityHub.module.css";
 
 export default function GroupChat({
   messages,
   roster,
   userId,
   onSend,
+  onQuickNudge,
   onLoadOlder,
   hasOlder,
   sending,
@@ -18,12 +22,14 @@ export default function GroupChat({
   roster: RosterMember[];
   userId: string;
   onSend: (event: React.FormEvent<HTMLFormElement>) => void;
+  onQuickNudge: (messageText: string) => void;
   onLoadOlder: () => void;
   hasOlder: boolean;
   sending: boolean;
   endRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const byId = new Map(roster.map((member) => [member.user_id, member]));
+
   return (
     <div className="chat-shell">
       <div className="message-list" aria-live="polite">
@@ -33,7 +39,11 @@ export default function GroupChat({
           </button>
         )}
         {!messages.length ? (
-          <EmptyState icon="◌" title="Sohbet henüz sessiz" description="İlk destek mesajını göndererek alanı başlat." />
+          <EmptyState
+            icon="◌"
+            title="Sohbet henüz sessiz"
+            description="Aşağıdaki hızlı teşvik butonlarından birine dokunarak ilk selamı bırak."
+          />
         ) : (
           messages.map((message) => {
             const own = message.sender_id === userId;
@@ -65,6 +75,21 @@ export default function GroupChat({
         )}
         <div ref={endRef} />
       </div>
+
+      <div className={styles.nudgeStrip} aria-label="Hızlı teşvik mesajları">
+        {QUICK_NUDGES.map((nudge) => (
+          <button
+            key={nudge.id}
+            type="button"
+            className={styles.nudgeChip}
+            disabled={sending}
+            onClick={() => onQuickNudge(nudge.message)}
+          >
+            {nudge.emoji} {nudge.label}
+          </button>
+        ))}
+      </div>
+
       <form className="message-form" onSubmit={onSend}>
         <label className="sr-only" htmlFor="group-message">
           Topluluk mesajı
@@ -83,4 +108,3 @@ export default function GroupChat({
     </div>
   );
 }
-

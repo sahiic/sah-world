@@ -222,7 +222,7 @@ export default function BirlestirmeGame({
           disabled={!stuck && maxTile < 32}
           onClick={claimReward}
         >
-          {stuck ? "Turu Tamamla & RP Al" : maxTile >= 32 ? "RP Al & Bitir" : "Zeytin (32) hedefine ulaş"}
+          {stuck ? "Turu Tamamla & XH Al" : maxTile >= 32 ? "XH Al & Bitir" : "Zeytin (32) hedefine ulaş"}
         </button>
       </div>
     </div>

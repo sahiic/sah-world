@@ -148,17 +148,17 @@
 
 .viewTabs button {
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 15px;
   border: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #8fa0ae;
+  color: #b7c8d4;
   background: transparent;
   cursor: pointer;
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 700;
   transition: 200ms ease;
 }
 
@@ -208,25 +208,148 @@
 }
 
 .timerEyebrow {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #91a3b3;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  color: #cde0d8;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .timerEyebrow svg { width: 15px; height: 15px; color: var(--focus-accent); }
 
+.libraryBanner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(100%, 520px);
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.16);
+  border: 1px solid rgba(243, 217, 153, 0.36);
+  color: #fef6df;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.libraryBanner strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.libraryBanner button {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fef6df;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.libraryBanner button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.subjectChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: min(100%, 540px);
+  margin: 0 auto 10px;
+}
+
+.subjectChip {
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 24, 26, 0.66);
+  color: #eaf4ef;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.subjectChip:hover {
+  border-color: rgba(192, 243, 223, 0.55);
+  background: rgba(12, 42, 38, 0.8);
+}
+
+.subjectChipActive {
+  background: #c0f3df;
+  border-color: #c0f3df;
+  color: #0f362c;
+  font-weight: 700;
+}
+
+.taskTagBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(192, 243, 223, 0.18);
+  color: #c0f3df;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.completeControl {
+  border-color: rgba(22, 199, 154, 0.48) !important;
+  color: #c0f3df !important;
+  background: rgba(16, 105, 80, 0.36) !important;
+}
+
+.journalBridgeToggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(22, 199, 154, 0.24);
+  background: rgba(22, 199, 154, 0.08);
+  color: #e6f4ee;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.journalBridgeToggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #16c79a;
+  flex-shrink: 0;
+}
+
+.journalBridgeToggle svg {
+  width: 16px;
+  height: 16px;
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+
 .timerDial {
   position: relative;
-  width: min(78vw, 390px);
+  width: min(68vw, 310px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 42px rgba(52, 211, 153, 0.2));
+  filter: drop-shadow(0 0 36px rgba(52, 211, 153, 0.22));
 }
 
 .timerDial::before {
@@ -298,7 +421,51 @@
 }
 
 .timerCard :global(.focus-controls) {
-  margin-top: 20px;
+  margin-top: 18px;
+  width: min(100%, 560px);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .subjectChipRow {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 2px 2px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .subjectChipRow::-webkit-scrollbar {
+    display: none;
+  }
+  .subjectChip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .timerDial {
+    width: min(50vw, 192px);
+  }
+  .timerValue strong {
+    font-size: 46px;
+  }
+  .timerControls {
+    margin-top: 12px;
+  }
+  .timerCard {
+    padding: 8px 10px 24px;
+    justify-content: flex-start;
+  }
+  .timerCard :global(.focus-controls) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .timerCard :global(.focus-controls button) {
+    padding: 10px 8px !important;
+    min-height: 60px;
+  }
 }
 
 .modalBackdrop {

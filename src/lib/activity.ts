@@ -23,13 +23,13 @@ export type ActivitySource = {
 };
 
 export const CATEGORY_META: Record<ActivityCategory, { label: string; icon: string; color: string }> = {
-  journal: { label: 'Günlük', icon: 'notebook', color: '#4f46e5' },
+  journal: { label: 'Günlük', icon: 'notebook', color: '#007f61' },
   quran: { label: 'Kur’an', icon: 'book-2', color: '#d97706' },
   hadis: { label: 'Hadis', icon: 'quote', color: '#0f766e' },
   matrix: { label: 'Matris', icon: 'layout-grid', color: '#0284c7' },
   lessons: { label: 'Hatalar', icon: 'history', color: '#be123c' },
   sukur: { label: 'Şükür', icon: 'sparkles', color: '#059669' },
-  mescidim: { label: 'Allah’a en sevimli olan mekânlar', icon: 'building-mosque', color: '#7c3aed' },
+  mescidim: { label: 'Allah’a en sevimli olan mekânlar', icon: 'building-mosque', color: '#b78628' },
   focus: { label: 'Odak', icon: 'target-arrow', color: '#0d9488' },
   profession: { label: 'Meslek ve Ahlak', icon: 'certificate', color: '#7c3aed' },
   awareness: { label: 'Farkındalık', icon: 'world-heart', color: '#db2777' },

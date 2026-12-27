@@ -23,14 +23,23 @@ import ReportsHero from "./ReportsHero";
 import SectionTagline from "./SectionTagline";
 import WeeklySummarySection from "./WeeklySummarySection";
 
+const ACTIVE_REPORT_EVENT_CATEGORIES = new Set<ActivityCategory>([
+  "journal",
+  "focus",
+  "mescidim",
+  "awareness",
+]);
+
 export default function ReportsView() {
   const store = useJourneyStore();
   const remoteActivity = useActivityLog();
   const [weeklyInsights, setWeeklyInsights] = useState<string[]>([]);
   const events = useMemo(
-    () => remoteActivity.items.length
-      ? mapIntegratedActivities(remoteActivity.items)
-      : buildActivityFeed(store),
+    () =>
+      (remoteActivity.items.length
+        ? mapIntegratedActivities(remoteActivity.items)
+        : buildActivityFeed(store)
+      ).filter((item) => ACTIVE_REPORT_EVENT_CATEGORIES.has(item.category)),
     [remoteActivity.items, store],
   );
   const daily = useMemo(() => getDailyActivity(events), [events]);

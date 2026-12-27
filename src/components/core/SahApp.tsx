@@ -37,7 +37,7 @@ import SahSidebar, {
   type ViewKey,
 } from "./SahSidebar";
 import SectionErrorBoundary from "./SectionErrorBoundary";
-import WelcomeGuide from "./WelcomeGuide";
+import AppTourOverlay, { hasCompletedTour } from "./AppTourOverlay";
 
 const DashboardView = dynamic(() => import("./DashboardView"), {
   loading: () => <SectionSkeleton shape="scene" />,
@@ -72,7 +72,9 @@ const ProfessionSchoolView = dynamic(
 const QuranCompanionView = dynamic(() => import("./QuranCompanionView"), {
   loading: () => <SectionSkeleton />,
 });
-const AccountSettingsDialog = dynamic(() => import("./AccountSettingsDialog"));
+const AccountSettingsDialog = dynamic(() => import("./AccountSettingsDialog"), {
+  loading: () => null,
+});
 const ProfileView = dynamic(() => import("@/components/ui/ProfileView"), {
   loading: () => <SectionSkeleton shape="report" />,
 });
@@ -80,10 +82,14 @@ const ProfileView = dynamic(() => import("@/components/ui/ProfileView"), {
 const viewLabels: Partial<Record<ViewKey, string>> = Object.fromEntries(
   navigationItems.map((item) => [item.id, item.label]),
 );
-viewLabels.dashboard = "Âlem";
-viewLabels.community = "Topluluk";
-viewLabels.growth = "Gelişim detaylarım";
+viewLabels.dashboard = "Fidanım";
+viewLabels.community = "Topluluklar";
+viewLabels.growth = "Fidanım";
 viewLabels.profile = "Profilim";
+viewLabels.reports = "Gelişim Raporlarım";
+viewLabels.awareness = "Mazlum Coğrafyalar";
+viewLabels["quran-companion"] = "Kur’an’ı Kerim Kardeşim";
+viewLabels["profession-school"] = "Meslek ve Ahlak Okulu";
 
 export default function SahApp({
   initialUser,
@@ -110,11 +116,11 @@ export default function SahApp({
   const setView = useCallback((next: string) => {
     openAppView(readAppView(new URLSearchParams({ view: next })));
   }, []);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [onboardingPreview, setOnboardingPreview] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const tourAutoChecked = useRef(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [milestone, setMilestone] = useState<Milestone>(null);
   const [professionModalOpen, setProfessionModalOpen] = useState(false);
@@ -182,23 +188,22 @@ export default function SahApp({
     };
   }, [user?.id]);
 
+  // Show the guided "Nerede ne var?" tour automatically on first visit
+  const currentProfileId = profile?.id ?? initialProfile?.id ?? user?.id ?? initialUser?.id;
   useEffect(() => {
-    // DEV-ONLY: enables deterministic end-to-end onboarding QA without
-    // creating or mutating a real Supabase account.
-    if (process.env.NODE_ENV === "development") {
-      queueMicrotask(() =>
-        setOnboardingPreview(
-          new URLSearchParams(window.location.search).get("onboarding") ===
-            "preview",
-        ),
-      );
+    if (!currentProfileId || tourAutoChecked.current) return;
+    tourAutoChecked.current = true;
+    const forcePreview =
+      process.env.NODE_ENV === "development" &&
+      new URLSearchParams(window.location.search).get("onboarding") === "preview";
+    if (forcePreview || !hasCompletedTour(currentProfileId)) {
+      queueMicrotask(() => setTourOpen(true));
     }
-  }, [setView]);
+  }, [currentProfileId]);
 
   useEffect(() => {
     const openFocus = () => {
       setView("focus");
-      setMoreOpen(false);
       setProfileOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -209,7 +214,6 @@ export default function SahApp({
   useEffect(() => {
     const showFocus = () => {
       setView("focus");
-      setMoreOpen(false);
       setProfileOpen(false);
     };
     const initialSync = window.setTimeout(() => {
@@ -379,7 +383,6 @@ export default function SahApp({
     } else {
       setView(next as ViewKey);
     }
-    setMoreOpen(false);
     setProfileOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -406,7 +409,6 @@ export default function SahApp({
     }
   };
   const openPage = (path: string) => {
-    setMoreOpen(false);
     setProfileOpen(false);
     window.location.assign(path);
   };
@@ -443,6 +445,7 @@ export default function SahApp({
           store={store}
         >
           <SahProfileMenu
+            view={view}
             avatarUrl={avatarUrl}
             activeProfile={activeProfile}
             store={store}
@@ -450,6 +453,7 @@ export default function SahApp({
             navigate={navigate}
             setProfileOpen={setProfileOpen}
             setSettingsOpen={setSettingsOpen}
+            onOpenTour={() => setTourOpen(true)}
             toggleTheme={toggleTheme}
             theme={theme}
             activeUser={activeUser}
@@ -488,31 +492,16 @@ export default function SahApp({
           ref={mainRef}
           tabIndex={-1}
         >
-          {activeProfile?.created_at && (
-            <WelcomeGuide
-              key={`${activeProfile.id}-${onboardingPreview}`}
-              name={activeProfile.display_name || "Yolcu"}
-              currentView={view}
-              hasActivity={
-                store.xp > 0 ||
-                store.journal.length > 0 ||
-                (activeProfile.xp ?? 0) > 0
-              }
-              profileId={activeProfile.id}
-              createdAt={activeProfile.created_at}
-              completed={
-                onboardingPreview ? false : activeProfile.onboarding_completed
-              }
-              preview={onboardingPreview}
-              onComplete={() =>
-                useAuthStore
-                  .getState()
-                  .patchProfile({ onboarding_completed: true })
-              }
-              onStart={() => navigate("journal")}
-              onReturn={() => navigate("dashboard")}
-            />
-          )}
+          <AppTourOverlay
+            open={tourOpen}
+            profileId={activeProfile?.id ?? activeUser?.id ?? "guest"}
+            onClose={() => setTourOpen(false)}
+            onCompleteServer={() =>
+              useAuthStore
+                .getState()
+                .patchProfile({ onboarding_completed: true })
+            }
+          />
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={view}
@@ -530,15 +519,21 @@ export default function SahApp({
                 sectionName={viewLabels[view] ?? "Kişisel alan"}
               >
                 {view === "dashboard" ? (
-                  <DashboardView onNavigate={navigate} />
+                  <DashboardView
+                    onNavigate={navigate}
+                    onOpenTour={() => setTourOpen(true)}
+                  />
                 ) : view === "growth" ? (
-                  <DashboardView onNavigate={navigate} />
+                  <DashboardView
+                    onNavigate={navigate}
+                    onOpenTour={() => setTourOpen(true)}
+                  />
                 ) : view === "reports" ? (
                   <ReportsView />
                 ) : view === "profile" ? (
                   <ProfileView />
                 ) : view === "community" ? (
-                  <CommunityView />
+                  <CommunityView onNavigate={navigate} />
                 ) : view === "quran-companion" ? (
                   <QuranCompanionView onNavigate={navigate} />
                 ) : view === "journal" ? (
@@ -564,10 +559,6 @@ export default function SahApp({
       <SahMobileNav
         view={view}
         navigate={navigate}
-        moreOpen={moreOpen}
-        setMoreOpen={setMoreOpen}
-        openPage={openPage}
-        activeUser={activeUser}
       />
       <CommandPalette
         open={searchOpen}

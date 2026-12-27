@@ -36,8 +36,9 @@ export default function SahHeader({
     <header className="app-header">
       <button
         className="mobile-brand"
+        data-tour-id="brand"
         onClick={() => navigate("dashboard")}
-        aria-label="SAHİ ana sayfa"
+        aria-label="SAHİ fidan ana sayfa"
       >
         <span className="brand-mark">
           <AppIcon name="leaf" />
@@ -55,7 +56,7 @@ export default function SahHeader({
           aria-label="Her yerde ara"
         >
           <AppIcon name="search" />
-          <span>Ayet, niyet, ders veya kavram ara…</span>
+          <span>Odak, vakit, günlük veya coğrafya ara…</span>
           <kbd>Ctrl K</kbd>
         </button>
       </div>
@@ -70,6 +71,7 @@ export default function SahHeader({
         </button>
         <button
           className="profile-button"
+          data-tour-id="profile"
           aria-label="Hesap menüsü"
           onClick={() => setProfileOpen((value) => !value)}
           aria-expanded={profileOpen}

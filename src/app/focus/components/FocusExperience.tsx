@@ -172,7 +172,7 @@ export default function FocusExperience({ onExit }: { onExit?: () => void } = {}
           </section>
         ) : (
           <section className={styles.historyStage} aria-label="Odak geçmişi">
-            <header className={styles.historyIntro}><span>GAYRETİNİN İZİ</span><h1>Küçük adımlar, gerçek ilerleme.</h1><p>Bugününü gör, ritmini tanı. Yarış değil; sana ait bir yolculuk.</p><small>Bu cihazdaki kayıtların · yalnızca bu tarayıcıda saklanır.</small></header>
+            <header className={styles.historyIntro}><span>GAYRETİNİN İZİ</span><h1>Küçük adımlar, gerçek ilerleme.</h1><p>Bugününü gör, ritmini tanı. Yarış değil; sana ait bir yolculuk.</p><small>Tamamlanan odakların Fidanını besler, XH kazandırır ve Gelişim Raporlarına işlenir.</small></header>
             <div className={styles.historyGrid}>
               <FocusStats />
               <FocusHistory />

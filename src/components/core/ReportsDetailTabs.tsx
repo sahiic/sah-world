@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import EmptyState from "@/components/ui/EmptyState";
 import { AppIcon } from "@/components/ui/AppIcon";
 import type { ActivityEvent } from "@/lib/activity";
 import { formatFocusDuration, totalFocusSeconds } from "@/lib/focus";
@@ -9,19 +8,18 @@ import { getFocusHistoryStats } from "@/lib/focusInsights";
 import type { EisenhowerState, FocusSession } from "@/types";
 import FocusTimeline from "./FocusTimeline";
 
-type DetailId = "focus" | "xh" | "goals";
+type DetailId = "focus" | "xh";
 
 type ReportsDetailTabsProps = {
   events: ActivityEvent[];
   sessions: FocusSession[];
-  eisenhower: EisenhowerState;
+  eisenhower?: EisenhowerState;
   now: Date;
 };
 
 export default function ReportsDetailTabs({
   events,
   sessions,
-  eisenhower,
   now,
 }: ReportsDetailTabsProps) {
   const [openDetail, setOpenDetail] = useState<DetailId | null>(null);
@@ -36,10 +34,6 @@ export default function ReportsDetailTabs({
   const focusWeek = totalFocusSeconds(sessions, weekStart);
   const focusTotal = totalFocusSeconds(sessions);
   const focusStats = getFocusHistoryStats(sessions, now);
-  const tasks = Object.values(eisenhower).flat();
-  const completion = tasks.length
-    ? Math.round((tasks.filter((task) => task.done).length / tasks.length) * 100)
-    : 0;
   const totalXh = events.reduce((sum, event) => sum + event.xp, 0);
 
   const toggle = (detail: DetailId) => {
@@ -103,43 +97,6 @@ export default function ReportsDetailTabs({
               <Segment value={String(trendRange)} onChange={(value) => setTrendRange(Number(value) as 30 | 90)} options={[["30", "30 Gün"], ["90", "90 Gün"]]} />
             </div>
             <TrendChart events={events} days={trendRange} />
-          </div>
-        )}
-
-        <DetailTrigger
-          id="goals"
-          icon="circle-check"
-          eyebrow="ÖNCELİKLER"
-          title="Hedef tamamlama"
-          summary={`%${completion} tamamlandı`}
-          open={openDetail === "goals"}
-          onClick={() => toggle("goals")}
-        />
-        {openDetail === "goals" && (
-          <div className="reports-detail-panel" id="reports-detail-goals">
-            <div className="card-heading">
-              <div><span className="eyebrow">DÖRT ALAN</span><h3>Hedef tamamlama</h3></div>
-              <strong className="completion-total">{completion}%</strong>
-            </div>
-            {tasks.length === 0 ? (
-              <EmptyState icon="layout-grid" title="Önceliklerin şekillenmeye hazır" description="İlk görevini eklediğinde hangi alanlara enerji verdiğini burada sakin ve net biçimde görebilirsin." compact />
-            ) : (
-              <div className="quadrant-progress">
-                {(["q1", "q2", "q3", "q4"] as const).map((quadrant, index) => {
-                  const list = eisenhower[quadrant];
-                  const done = list.filter((task) => task.done).length;
-                  const percent = list.length ? (done / list.length) * 100 : 0;
-                  const labels = ["Acil + Önemli", "Önemli", "Devredilebilir", "Sadeleştir"];
-                  return (
-                    <article key={quadrant}>
-                      <span><b>Q{index + 1}</b>{labels[index]}</span>
-                      <div><i style={{ width: `${percent}%` }} /></div>
-                      <strong>{done}/{list.length}</strong>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
           </div>
         )}
       </div>

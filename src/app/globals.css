@@ -2611,27 +2611,27 @@ body{background:var(--sah-surface);color:var(--sah-ink)}
 
 
 .page-heading h1 {
-  color: var(--ink-primary, #131d1a);
+  color: var(--sah-ink, #131d1a);
 }
 
 .page-heading .eyebrow {
-  color: var(--brand-primary, #4f46e5);
+  color: var(--sah-primary-mid, #007d5f);
 }
 
 .page-heading p {
-  color: var(--ink-muted, #5a6578);
+  color: var(--sah-muted, #5a6578);
 }
 
 [data-theme="dark"] .page-heading h1 {
-  color: var(--ink-primary, #f8fafc);
+  color: #f8fafc;
 }
 
 [data-theme="dark"] .page-heading .eyebrow {
-  color: var(--brand-soft, #818cf8);
+  color: #6ee7b7;
 }
 
 [data-theme="dark"] .page-heading p {
-  color: var(--ink-muted, #94a3b8);
+  color: #94a3b8;
 }
 
 
@@ -2687,4 +2687,477 @@ body{background:var(--sah-surface);color:var(--sah-ink)}
 
 .header-feedback span {
   display: inline !important;
+}
+
+
+/* ============================================================================
+   PHASE 1 — SAHİ BOTANICAL EMERALD DESIGN SYSTEM UNIFICATION & DARK MODE FIXES
+   ============================================================================ */
+
+/* 1. Gelişim Raporlarım — Full Light & Dark Mode Contrast + Readable Typography */
+.reports-view-clean {
+  color: var(--reports-ink);
+}
+.reports-view-clean :is(h2, h3, strong) {
+  color: var(--reports-ink);
+}
+.reports-story-card li {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.reports-story-card footer span,
+.reports-category-legend b,
+.reports-category-legend small,
+.reports-next-step p {
+  font-size: 12.5px;
+}
+.reports-next-step button {
+  min-height: 42px;
+  padding: 0 15px;
+  font-size: 12.5px;
+}
+.reports-week-days strong {
+  font-size: 11.5px;
+}
+.reports-week-days small {
+  font-size: 11px;
+}
+.reports-detail-trigger > b {
+  font-size: 12.5px;
+}
+
+[data-theme="dark"] .reports-view-clean {
+  --reports-ink: #f4faf7;
+  --reports-muted: #b5cfc5;
+  --reports-card: #10241e;
+  --reports-soft: #163028;
+  --reports-track: #18362d;
+  color: #f4faf7;
+}
+[data-theme="dark"] .reports-hero {
+  border-color: rgba(110, 231, 183, 0.16);
+  background: radial-gradient(circle at 92% 0%, rgba(16, 185, 129, 0.18), transparent 32%),
+    linear-gradient(145deg, #10241e, #0c1c17);
+}
+[data-theme="dark"] .reports-hero-metrics article > span,
+[data-theme="dark"] .reports-detail-icon {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .reports-story-card small,
+[data-theme="dark"] .reports-week-heatmap small,
+[data-theme="dark"] .reports-category-card small,
+[data-theme="dark"] .reports-detail-trigger small,
+[data-theme="dark"] .reports-week-heatmap > header strong {
+  color: #6ee7b7;
+}
+[data-theme="dark"] .reports-section-heading > span {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .reports-story-card footer span {
+  background: #163028;
+  color: #d1eae0;
+}
+[data-theme="dark"] .reports-next-step {
+  border-color: rgba(245, 158, 11, 0.25);
+  background: linear-gradient(90deg, rgba(120, 83, 20, 0.25), rgba(16, 36, 30, 0.94));
+}
+[data-theme="dark"] .reports-next-step small {
+  color: #fcd34d;
+}
+[data-theme="dark"] .reports-next-icon {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+[data-theme="dark"] .reports-detail-trigger.is-open {
+  background: #152e27;
+}
+[data-theme="dark"] .reports-detail-panel :is(.focus-trend, .focus-timeline.compact),
+[data-theme="dark"] .reports-detail-panel .focus-report-stats article {
+  background: #152e27;
+}
+
+/* 2. SectionTagline — Botanical Emerald instead of Indigo/Lavender */
+.section-tagline {
+  color: #1f3b32;
+  background: linear-gradient(135deg, rgba(0, 155, 119, 0.08), rgba(197, 160, 89, 0.05));
+  box-shadow: inset 0 0 0 1px rgba(0, 105, 80, 0.14);
+}
+.section-tagline > span {
+  color: var(--sah-primary, #006950);
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 60, 46, 0.1);
+}
+.section-tagline a,
+.section-tagline.compact a {
+  color: var(--sah-primary, #006950);
+  font-size: 12px;
+}
+.section-tagline a:focus-visible {
+  outline: 3px solid rgba(16, 185, 129, 0.35);
+}
+[data-theme="dark"] .section-tagline:not(.inverse) {
+  color: #d7efe6;
+  background: rgba(16, 185, 129, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.18);
+}
+[data-theme="dark"] .section-tagline:not(.inverse) > span {
+  background: #163229;
+  color: #6ee7b7;
+}
+[data-theme="dark"] .section-tagline:not(.inverse) a {
+  color: #6ee7b7;
+}
+
+/* 3. AccountSettingsDialog (.account-center) — Emerald Identity & Zero Mobile Tab Clipping */
+.account-center {
+  background: linear-gradient(180deg, #ffffff, #f8fbf9);
+  color: var(--sah-ink, #111a16);
+}
+.account-center-header > button:hover {
+  color: var(--sah-primary, #006950);
+  background: #e8f6f0;
+}
+.profile-identity-card {
+  background: radial-gradient(circle at 88% 15%, rgba(110, 231, 183, 0.24), transparent 34%),
+    linear-gradient(140deg, #05382d 0%, #095846 58%, #042820 100%);
+  box-shadow: 0 18px 44px rgba(4, 46, 36, 0.22);
+}
+.avatar-editor > span {
+  color: var(--sah-primary, #006950);
+}
+.identity-copy > span {
+  font-size: 12px;
+}
+.identity-edit {
+  color: #05382d;
+  font-size: 12.5px;
+  min-height: 40px;
+}
+.settings-tabs {
+  background: #edf4f1;
+}
+.settings-tabs button {
+  font-size: 13px;
+  color: #496057;
+}
+.settings-tabs button.active {
+  color: var(--sah-primary, #006950);
+  background: #ffffff;
+}
+.settings-section-heading > span,
+.preference-icon,
+.data-export-card > span {
+  color: var(--sah-primary, #006950);
+  background: #e7f6ef;
+}
+.settings-section-heading h3,
+.data-export-card h3 {
+  font-size: 15px;
+  color: var(--sah-ink, #111a16);
+}
+.settings-section-heading p,
+.data-export-card p,
+.settings-trust p,
+.settings-danger p {
+  font-size: 12.5px;
+  color: #4f645c;
+}
+.avatar-dropzone {
+  border-color: rgba(0, 105, 80, 0.28);
+  color: var(--sah-primary, #006950);
+  background: #f5faf8;
+}
+.avatar-dropzone.dragging {
+  border-color: var(--sah-primary, #006950);
+  background: #e9f6f0;
+}
+.avatar-dropzone strong,
+.preference-row strong,
+.account-security-row strong {
+  font-size: 13.5px;
+  color: var(--sah-ink, #111a16);
+}
+.avatar-dropzone small,
+.preference-row small,
+.account-security-row small {
+  font-size: 12px;
+  color: #546961;
+}
+.avatar-dropzone b,
+.data-export-card > button,
+.account-security-row > button {
+  background: #e6f5ee;
+  color: var(--sah-primary, #006950);
+  font-size: 12.5px;
+  min-height: 40px;
+}
+.theme-options button {
+  background: #f4f9f6;
+  color: #465d55;
+  font-size: 13.5px;
+}
+.theme-options button.active {
+  color: var(--sah-primary, #006950);
+  background: #e8f6f0;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 105, 80, 0.35);
+}
+.theme-options button > .app-icon:last-child {
+  color: var(--sah-primary, #006950);
+}
+.preference-row > i.on {
+  background: var(--sah-primary, #006950);
+}
+.growth-profile-stats article {
+  color: var(--sah-primary, #006950);
+  background: #f5faf8;
+}
+.growth-profile-stats span,
+.profile-badges small,
+.settings-empty small {
+  font-size: 12px;
+  color: #4f645c;
+}
+.profile-badges strong,
+.settings-empty strong {
+  font-size: 13px;
+}
+.settings-empty > .app-icon {
+  color: var(--sah-primary, #006950);
+}
+.settings-message {
+  color: var(--sah-primary, #006950);
+  background: #e8f6f0;
+  font-size: 12.5px;
+}
+.account-settings > footer a {
+  font-size: 12.5px;
+  color: #4f645c;
+}
+
+[data-theme="dark"] .account-center,
+[data-theme="dark"] .avatar-crop-dialog {
+  background: linear-gradient(180deg, #0f231d, #0b1915);
+  color: #f4faf7;
+}
+[data-theme="dark"] :is(.settings-tabs, .avatar-dropzone, .theme-options button, .preference-list, .preference-row, .growth-profile-stats article, .profile-badges article, .settings-empty, .data-export-card, .account-security-row) {
+  background: #142c25;
+  border-color: rgba(110, 231, 183, 0.16);
+}
+[data-theme="dark"] .settings-tabs button {
+  color: #a8c7bc;
+}
+[data-theme="dark"] .settings-tabs button.active,
+[data-theme="dark"] .theme-options button.active {
+  background: #1c3f34;
+  color: #6ee7b7;
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.3);
+}
+[data-theme="dark"] :is(.settings-section-heading > span, .preference-icon, .data-export-card > span, .avatar-dropzone b, .data-export-card > button, .account-security-row > button) {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+[data-theme="dark"] :is(.settings-section-heading p, .data-export-card p, .settings-trust p, .avatar-dropzone small, .preference-row small, .account-security-row small, .growth-profile-stats span) {
+  color: #b5cfc5;
+}
+[data-theme="dark"] .preference-row {
+  border-color: rgba(110, 231, 183, 0.12);
+}
+[data-theme="dark"] .account-center > footer {
+  border-color: rgba(110, 231, 183, 0.14);
+}
+[data-theme="dark"] .account-settings > footer a {
+  color: #a8c7bc;
+}
+
+@media (max-width: 700px) {
+  .settings-tabs {
+    margin: 14px 16px 0;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    gap: 4px;
+  }
+  .settings-tabs button {
+    min-width: 0 !important;
+    padding: 6px 4px !important;
+    font-size: 11.5px !important;
+    flex-direction: column;
+    gap: 3px !important;
+    min-height: 50px;
+  }
+}
+
+/* 4. Header Search & CommandPalette (Ctrl+K) — Botanical Emerald & Legible Fonts */
+.global-search-button {
+  font-size: 12.5px;
+  color: #4f645c;
+  background: #f3f8f5;
+  box-shadow: inset 0 0 0 1px rgba(0, 105, 80, 0.13);
+}
+.global-search-button:hover {
+  color: var(--sah-primary, #006950);
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 50, 38, 0.08), inset 0 0 0 1px rgba(0, 105, 80, 0.26);
+}
+.global-search-button kbd,
+.command-dialog kbd {
+  font-size: 11px;
+  padding: 3px 7px;
+  color: #485e56;
+  background: #ffffff;
+}
+.command-input > .app-icon {
+  color: var(--sah-primary, #006950);
+}
+.command-results section > p {
+  font-size: 11px;
+  color: var(--sah-primary-mid, #007d5f);
+}
+.command-results button:hover,
+.command-results button:focus-visible,
+.command-results button.active {
+  background: #edf7f2;
+}
+.command-results button > span {
+  color: var(--sah-primary, #006950);
+  background: #e6f5ee;
+}
+.command-results button strong {
+  font-size: 13.5px;
+}
+.command-results button small {
+  font-size: 12px;
+  color: #546961;
+}
+.command-dialog footer {
+  font-size: 11.5px;
+  color: #546961;
+}
+
+[data-theme="dark"] .global-search-button {
+  background: #132a23;
+  color: #b5cfc5;
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.16);
+}
+[data-theme="dark"] .global-search-button kbd,
+[data-theme="dark"] .command-dialog kbd {
+  background: #1a382f;
+  color: #c8e6dc;
+}
+[data-theme="dark"] .command-input > .app-icon,
+[data-theme="dark"] .command-results section > p {
+  color: #6ee7b7;
+}
+[data-theme="dark"] .command-results button:hover,
+[data-theme="dark"] .command-results button:focus-visible,
+[data-theme="dark"] .command-results button.active {
+  background: #17342b;
+  color: #f4faf7;
+}
+[data-theme="dark"] .command-results button > span {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .command-results button small,
+[data-theme="dark"] .command-dialog footer {
+  color: #a9c7bc;
+}
+
+/* 5. Login Right Panel & Standalone Feedback Page — Emerald Alignment */
+.login-panel {
+  background: radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.1), transparent 34%), #fbf9f6;
+}
+.login-email-row input:focus,
+.otp-row input:focus {
+  box-shadow: inset 0 0 0 2px #006950, 0 0 0 4px rgba(0, 105, 80, 0.1);
+}
+.login-email-row button {
+  background: linear-gradient(135deg, #006950, #059669);
+  box-shadow: 0 7px 20px rgba(0, 105, 80, 0.22);
+  font-size: 13px;
+}
+.login-privacy-note {
+  font-size: 12px;
+}
+.login-privacy-note span,
+.login-resend button,
+.login-back,
+.login-legal a,
+.legal-back {
+  color: #006950;
+}
+.login-legal {
+  font-size: 11.5px;
+}
+.dev-guest-button {
+  min-height: 40px;
+  font-size: 12px;
+}
+.milestone-orbit span {
+  background: linear-gradient(135deg, #006950, #10b981);
+  box-shadow: 0 14px 32px rgba(0, 105, 80, 0.28);
+}
+
+/* 6. Feedback Page (.feedback-page) — Botanical Emerald Alignment */
+.feedback-page {
+  background: #fbf9f6;
+  color: var(--sah-ink, #111a16);
+}
+.standalone-brand span {
+  background: linear-gradient(135deg, #006950, #10b981);
+  box-shadow: 0 8px 20px rgba(0, 105, 80, 0.24);
+}
+.standalone-header > div a {
+  color: #006950;
+  font-size: 13px;
+}
+.feedback-hero {
+  background: linear-gradient(140deg, #05382d 0%, #095846 58%, #042820 100%);
+  box-shadow: 0 18px 46px rgba(4, 46, 36, 0.2);
+}
+.feedback-hero .eyebrow {
+  color: #6ee7b7;
+}
+.feedback-hero > div:first-child > p:last-child,
+.feedback-promise small {
+  color: #d7efe6;
+  font-size: 13px;
+}
+.feedback-types i {
+  color: #006950;
+}
+.feedback-types b {
+  font-size: 13px;
+}
+.feedback-types small {
+  font-size: 11.5px;
+  color: #526860;
+}
+.feedback-types input:checked + span {
+  background: #e7f6ef;
+  box-shadow: inset 0 0 0 2px #006950, 0 6px 18px rgba(0, 105, 80, 0.1);
+}
+.feedback-field > span,
+.feedback-form legend,
+.rating-field legend {
+  font-size: 13px;
+  color: #1f3b32;
+}
+.feedback-field input:focus,
+.feedback-field textarea:focus {
+  box-shadow: inset 0 0 0 2px #006950, 0 0 0 4px rgba(0, 105, 80, 0.08);
+}
+.feedback-security {
+  font-size: 12px;
+  color: #546961;
+}
+.feedback-status.received {
+  background: #e7f6ef;
+  color: #006950;
+}
+.feedback-list blockquote strong {
+  color: #006950;
+  font-size: 12px;
 }

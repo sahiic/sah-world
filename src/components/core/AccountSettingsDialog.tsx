@@ -19,8 +19,8 @@ type NotificationPreferences = ProfileRow["notification_preferences"];
 const tabs: Array<{ id: SettingsTab; label: string; icon: string }> = [
   { id: "account", label: "Hesap", icon: "user-circle" },
   { id: "preferences", label: "Tercihler", icon: "adjustments-horizontal" },
-  { id: "growth", label: "Gelişimim", icon: "sprout" },
-  { id: "privacy", label: "Gizlilik ve Veri", icon: "shield-lock" },
+  { id: "growth", label: "Gelişim", icon: "plant" },
+  { id: "privacy", label: "Gizlilik", icon: "shield-lock" },
 ];
 
 const notificationOptions: Array<{
@@ -262,7 +262,7 @@ function GrowthTab({ levelName, levelIcon, levelIndex, xp, progress, nextLevel, 
 }
 
 function PrivacyTab({ onExport, deleteOpen, setDeleteOpen, confirmation, setConfirmation, saving, onDelete }: { onExport: () => void; deleteOpen: boolean; setDeleteOpen: (value: boolean) => void; confirmation: string; setConfirmation: (value: string) => void; saving: boolean; onDelete: () => void }) {
-  return <div className="settings-section-stack"><div className="settings-trust"><AppIcon name="shield-lock" /><div><strong>Özel kayıtların sana aittir</strong><p>Günlük, şükür, hata ve manevi notların topluluk üyeleriyle paylaşılmaz. <a href="/gizlilik">Gizlilik Politikası</a> ayrıntıları açıklar.</p></div></div><section className="data-export-card"><span><AppIcon name="file-download" /></span><div><h3>Verilerimin bir kopyasını indir</h3><p>Kayıtlarını ve gelişim verilerini okunabilir JSON dosyası olarak cihazına kaydet.</p></div><button onClick={onExport}>Arşivi indir</button></section><section className="settings-danger"><div><strong>Hesabımı ve verilerimi sil</strong><p>Bu işlem günlüklerin, notların, oturumların ve profilin dâhil hesabına bağlı verileri kalıcı olarak kaldırır.</p></div>{!deleteOpen ? <button onClick={() => setDeleteOpen(true)}>Hesabımı sil</button> : <div className="delete-confirm"><label>Onaylamak için <b>HESABIMI SIL</b> yaz<input autoFocus value={confirmation} onChange={(event) => setConfirmation(event.target.value.toLocaleUpperCase("tr-TR"))} maxLength={13} /></label><div><button onClick={() => { setDeleteOpen(false); setConfirmation(""); }}>Vazgeç</button><button disabled={saving || confirmation !== "HESABIMI SIL"} onClick={onDelete}>Kalıcı olarak sil</button></div></div>}</section></div>;
+  return <div className="settings-section-stack"><div className="settings-trust"><AppIcon name="shield-lock" /><div><strong>Özel kayıtların sana aittir</strong><p>Günlük, odak ve manevi tefekkür notların topluluk üyeleriyle paylaşılmaz. <a href="/gizlilik">Gizlilik Politikası</a> ayrıntıları açıklar.</p></div></div><section className="data-export-card"><span><AppIcon name="file-download" /></span><div><h3>Verilerimin bir kopyasını indir</h3><p>Kayıtlarını ve gelişim verilerini okunabilir JSON dosyası olarak cihazına kaydet.</p></div><button onClick={onExport}>Arşivi indir</button></section><section className="settings-danger"><div><strong>Hesabımı ve verilerimi sil</strong><p>Bu işlem günlüklerin, notların, oturumların ve profilin dâhil hesabına bağlı verileri kalıcı olarak kaldırır.</p></div>{!deleteOpen ? <button onClick={() => setDeleteOpen(true)}>Hesabımı sil</button> : <div className="delete-confirm"><label>Onaylamak için <b>HESABIMI SIL</b> yaz<input autoFocus value={confirmation} onChange={(event) => setConfirmation(event.target.value.toLocaleUpperCase("tr-TR"))} maxLength={13} /></label><div><button onClick={() => { setDeleteOpen(false); setConfirmation(""); }}>Vazgeç</button><button disabled={saving || confirmation !== "HESABIMI SIL"} onClick={onDelete}>Kalıcı olarak sil</button></div></div>}</section></div>;
 }
 
 function dicebear(seed: string) { return `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(seed)}`; }

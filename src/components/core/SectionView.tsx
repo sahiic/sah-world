@@ -10,7 +10,6 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import MescidimView from "./MescidimView";
 import JournalNotebook from "./JournalNotebook";
 import { dayKey } from "@/lib/activity";
-import SectionTagline from "./SectionTagline";
 
 export type SectionKey =
   | "journal"
@@ -176,7 +175,7 @@ export default function SectionView({
 
   return (
     <div className={`view-stack ${embedded ? "embedded-section" : ""}`}>
-      {!embedded && section !== "journal" && (
+      {!embedded && section !== "journal" && section !== "mescidim" && (
         <header className="page-heading section-heading">
           <div>
             <span className="eyebrow">{info.eyebrow}</span>
@@ -188,9 +187,6 @@ export default function SectionView({
             </h1>
             <p>{info.description}</p>
           </div>
-          {section === "mescidim" && (
-            <SectionTagline section="mescidim" compact />
-          )}
           {notice && (
             <span className="success-toast">
               <AppIcon name="check" /> {notice}
@@ -208,10 +204,7 @@ export default function SectionView({
       ) : section === "matrix" ? (
         <Matrix reward={reward} onNavigate={onNavigate} />
       ) : section === "mescidim" ? (
-        <>
-          <MescidimView reward={reward} />
-          <ContextLinks section="mescidim" onNavigate={onNavigate} />
-        </>
+        <MescidimView reward={reward} notice={notice} />
       ) : (
         <EntrySection
           section={section}

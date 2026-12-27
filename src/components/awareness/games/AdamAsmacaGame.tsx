@@ -250,7 +250,7 @@ export default function AdamAsmacaGame({
               disabled={revealedUsed}
               onClick={handleRevealLetter}
             >
-              <AppIcon name="sparkles" /> {revealedUsed ? "Harf Kullanıldı" : "1 Harf Aç (-5 RP)"}
+              <AppIcon name="sparkles" /> {revealedUsed ? "Harf Kullanıldı" : "1 Harf Aç (-5 XH)"}
             </button>
           </div>
         )}
@@ -268,7 +268,7 @@ export default function AdamAsmacaGame({
             <strong>
               {isWon
                 ? wrongCount === 0 && !revealedUsed
-                  ? `Kusursuz Dal! “${entry.word}” (+15 Bonus RP)`
+                  ? `Kusursuz Dal! “${entry.word}” (+15 Bonus XH)`
                   : `Tebrikler! “${entry.word}”`
                 : `Doğru kelime: ${entry.word}`}
             </strong>
@@ -307,7 +307,7 @@ export default function AdamAsmacaGame({
       {roundEnded && (
         <div className={styles.actionRow}>
           <button type="button" className={styles.primaryBtn} onClick={handleNextOrFinish}>
-            {step < series.length - 1 ? "Sonraki Kelime" : "Seriyi Bitir & RP Al"}{" "}
+            {step < series.length - 1 ? "Sonraki Kelime" : "Seriyi Bitir & XH Al"}{" "}
             <AppIcon name="arrow-right" />
           </button>
         </div>

@@ -360,6 +360,6 @@ export function getVicdanRankInfo(rp: number) {
     fullName: `${current.name} ${subTier}`,
     icon: current.icon,
     progressPct: Math.round(ratio * 100),
-    remainingText: `${next.name} rütbesine ${next.minRp - rp} RP`,
+    remainingText: `${next.name} kademesine ${next.minRp - rp} XH`,
   };
 }

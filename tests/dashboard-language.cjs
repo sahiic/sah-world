@@ -10,10 +10,11 @@ test('dashboard navigation uses the requested language consistently', () => {
   const reports = read('src/components/core/ReportsView.tsx');
 
   for (const phrase of [
-    'Âlem',
+    'Fidanım',
     'Attention Is All You Need',
     'Allah’a en sevimli olan mekânlar',
     'Gelişim Raporlarım',
+    'Mazlum Coğrafyalar',
   ]) {
     assert.match(app, new RegExp(phrase));
     assert.match(command, new RegExp(phrase));
@@ -30,8 +31,8 @@ test('dashboard copy and spiritual development stages are coherent', () => {
   const scene = read('src/components/core/GrowthScene.tsx');
   const constants = read('src/lib/constants.ts');
 
-  assert.match(dashboard, /Ameller ancak niyetlere göredir/);
-  assert.match(dashboard, /Manevi Gelişim Sahnesi/);
+  assert.match(dashboard, /Tohum · İlk Niyet/);
+  assert.match(dashboard, /Bugün fidanını besle/);
   assert.match(appCopy(), /Gününü Yaz/);
   assert.doesNotMatch(appCopy(), /Gününü Gün Etmek İçin Yaz/);
   assert.match(scene, /Sıradaki manevi gelişim sahnesi/);

@@ -1,96 +1,141 @@
-'use client'
+"use client";
 
-import { AppIcon } from '@/components/ui/AppIcon'
-import { MESCIDIM_TABS, openAppView, selectedValue } from '@/lib/appLocation'
-import { getMosqueProfile } from '@/lib/mosqueProfile'
-import { useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useState } from 'react'
-import MescidimLibrary from './MescidimLibrary'
-import MosqueEventArchive from './MosqueEventArchive'
-import PrayerTimes from './PrayerTimes'
+import { AppIcon } from "@/components/ui/AppIcon";
+import { openAppView, selectedValue } from "@/lib/appLocation";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import MescidimLibrary from "./MescidimLibrary";
+import MescidimZikir from "./MescidimZikir";
+import PrayerTimes from "./PrayerTimes";
+import styles from "./MescidimModern.module.css";
 
-type MescidimTab = 'vakitler' | 'asma' | 'dua' | 'etkinlikler'
+const MESCIDIM_TABS = ["vakitler", "zikir", "asma", "dua"] as const;
+type MescidimTab = (typeof MESCIDIM_TABS)[number];
 
-export default function MescidimView({ reward }: { reward: (amount: number, label: string, sourceType: string, sourceId: string) => void }) {
-  const mosque = getMosqueProfile()
-  const params = useSearchParams()
+const TAB_ITEMS: Array<{ id: MescidimTab; label: string; icon: string }> = [
+  { id: "vakitler", label: "Vakitler", icon: "clock" },
+  { id: "zikir", label: "Zikir", icon: "refresh" },
+  { id: "asma", label: "Esmâ", icon: "sparkles" },
+  { id: "dua", label: "Dualar", icon: "book-2" },
+];
+
+export default function MescidimView({
+  reward,
+  notice = "",
+}: {
+  reward: (amount: number, label: string, sourceType: string, sourceId: string) => void;
+  notice?: string;
+}) {
+  const params = useSearchParams();
   const [legacyTab] = useState<MescidimTab>(() => {
-    if (typeof window === 'undefined') return 'vakitler'
-    const requested = sessionStorage.getItem('sah:mescidim:tab')
-    return requested === 'dua' || requested === 'asma' ? requested : 'vakitler'
-  })
-  const tab = selectedValue(params.get('tab'), MESCIDIM_TABS, legacyTab)
-  const localCommunity = tab === 'etkinlikler'
-  const [initialOccasion] = useState(() => typeof window === 'undefined' ? undefined : sessionStorage.getItem('sah:mescidim:occasion') ?? undefined)
-  const openSection = useCallback((next: Exclude<MescidimTab, 'etkinlikler'>) => {
-    openAppView('mescidim', next)
-    window.requestAnimationFrame(() => document.getElementById(`mescidim-${next}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-  }, [])
-  useEffect(() => {
-    sessionStorage.removeItem('sah:mescidim:tab')
-    sessionStorage.removeItem('sah:mescidim:occasion')
-  }, [])
-  useEffect(() => {
-    if (localCommunity || tab === 'vakitler') return
-    const timer = window.setTimeout(() => document.getElementById(`mescidim-${tab}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 160)
-    return () => window.clearTimeout(timer)
-  }, [localCommunity, tab])
-  return <div className="mescidim-experience">
-    <header className="page-heading">
-      <div>
-        <span className="eyebrow">MESCİDİM</span>
-        <h1>{localCommunity ? `${mosque.campus} cami topluluğu` : 'Kişisel manevi alanım'}</h1>
-        <p>{localCommunity ? `${mosque.campus} camisine ait etkinlik arşivi. Katılım isteğe bağlıdır.` : 'Hangi şehirde olursan ol, vakitler, zikir ve kaynaklı kütüphanen burada.'}</p>
-      </div>
-    </header>
-    <nav className="mescidim-scope-tabs" role="tablist" aria-label="Mescidim kapsamı" onKeyDown={event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-      event.preventDefault()
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : localCommunity ? 0 : 1
-      event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus()
-      if (next === 0) openSection('vakitler'); else openAppView('mescidim', 'etkinlikler')
-    }}>
-      <button role="tab" tabIndex={localCommunity ? -1 : 0} aria-selected={!localCommunity} onClick={() => openSection('vakitler')}><AppIcon name="lock" /> Kişisel alanım</button>
-      <button role="tab" tabIndex={localCommunity ? 0 : -1} aria-selected={localCommunity} onClick={() => openAppView('mescidim', 'etkinlikler')}><AppIcon name="building-mosque" /> {mosque.campus} cami topluluğu</button>
-    </nav>
-    {localCommunity && <section className="mosque-identity-hero">
-      <div className="mosque-identity-art" aria-hidden="true">
-        <span className="mosque-moon" />
-        <svg viewBox="0 0 420 230" aria-hidden="true" focusable="false">
-          <defs><linearGradient id="mosqueDome" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f6d98f"/><stop offset="1" stopColor="#d89b3e"/></linearGradient><linearGradient id="mosqueWall" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fffdf5"/><stop offset="1" stopColor="#e7e2d4"/></linearGradient></defs>
-          <path d="M57 189h306v24H57z" fill="#2f685d" opacity=".28"/>
-          <path d="M118 102h184v91H118z" fill="url(#mosqueWall)"/>
-          <path d="M145 102c9-45 121-45 130 0z" fill="url(#mosqueDome)"/>
-          <path d="M209 45v20" stroke="#d89b3e" strokeWidth="5" strokeLinecap="round"/><path d="M209 43a11 11 0 1 1 0-21 9 9 0 1 0 0 21z" fill="#f4c65b"/>
-          <path d="M76 56h26v137H76z" fill="url(#mosqueWall)"/><path d="M72 56h34L89 27z" fill="url(#mosqueDome)"/><path d="M88 27V12" stroke="#d89b3e" strokeWidth="4"/>
-          <path d="M318 56h26v137h-26z" fill="url(#mosqueWall)"/><path d="M314 56h34l-17-29z" fill="url(#mosqueDome)"/><path d="M332 27V12" stroke="#d89b3e" strokeWidth="4"/>
-          <path d="M185 193v-52a25 25 0 0 1 50 0v52" fill="#194c46"/><path d="M137 130h25v30h-25zm121 0h25v30h-25z" fill="#8dd6c0" opacity=".72"/>
-        </svg>
-      </div>
-      <div className="mosque-identity-copy"><span className="eyebrow">{mosque.eyebrow}</span><h2>{mosque.name}</h2><p>{mosque.description} İbadet ritmini takip et; kaynaklı manevi kütüphaneyi ve camimizin etkinlik arşivini keşfet.</p><div><span><AppIcon name="map-pin" /> {mosque.city}</span><span><AppIcon name="shield-check" /> Güvenli topluluk arşivi</span></div></div>
-    </section>}
-    {!localCommunity && <>
-      <section className="mescidim-today-hero">
-        <div className="mescidim-today-copy"><span className="eyebrow">BUGÜNÜN MANEVÎ AKIŞI</span><h2>Vakit, zikir ve dua.</h2><p>Günün ritmini takip et, kısa bir zikir molası ver ve duaya alan aç.</p></div>
-        <div className="mescidim-today-mark" aria-hidden="true"><span><AppIcon name="building-mosque" /></span><i/><i/><i/></div>
-        <div className="mescidim-today-promise"><AppIcon name="shield-check" /><span><strong>Kaynaklı ve kişisel</strong><small>Vakitler, Esmâ ve dualar güvenilir kaynak bilgileriyle sunulur.</small></span></div>
-      </section>
+    if (typeof window === "undefined") return "vakitler";
+    const requested = sessionStorage.getItem("sah:mescidim:tab");
+    if (
+      requested === "zikir" ||
+      requested === "asma" ||
+      requested === "dua"
+    ) {
+      return requested;
+    }
+    return "vakitler";
+  });
 
-      <nav className="mescidim-section-nav" aria-label="Mescidim bölümleri">
-        <button aria-current={tab === 'vakitler' ? 'page' : undefined} onClick={() => openSection('vakitler')}><span><AppIcon name="clock" /></span><strong>Namaz vakitleri</strong><small>Bugün ve takvim</small></button>
-        <button onClick={() => document.getElementById('mescidim-zikir')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><span><AppIcon name="refresh" /></span><strong>Zikir sayacı</strong><small>Sakin bir ritim</small></button>
-        <button aria-current={tab === 'asma' ? 'page' : undefined} onClick={() => openSection('asma')}><span><AppIcon name="sparkles" /></span><strong>Günün Esmâsı</strong><small>Tefekkür alanı</small></button>
-        <button aria-current={tab === 'dua' ? 'page' : undefined} onClick={() => openSection('dua')}><span><AppIcon name="book-2" /></span><strong>Dualar</strong><small>Kaynaklı kütüphane</small></button>
+  const urlTab = selectedValue(params.get("tab"), MESCIDIM_TABS, legacyTab);
+  const [activeTab, setActiveTab] = useState<MescidimTab>(urlTab);
+  const [initialOccasion] = useState(() =>
+    typeof window === "undefined"
+      ? undefined
+      : (sessionStorage.getItem("sah:mescidim:occasion") ?? undefined),
+  );
+
+  useEffect(() => {
+    setActiveTab(urlTab);
+  }, [urlTab]);
+
+  useEffect(() => {
+    sessionStorage.removeItem("sah:mescidim:tab");
+    sessionStorage.removeItem("sah:mescidim:occasion");
+  }, []);
+
+  const selectTab = useCallback((next: MescidimTab) => {
+    setActiveTab(next);
+    openAppView("mescidim", next);
+  }, []);
+
+  return (
+    <div className={styles.root}>
+      <header className={styles.header}>
+        <div className={styles.headerCopy}>
+          <span className={styles.kicker}>
+            <span className={styles.kickerIcon} aria-hidden="true">
+              <AppIcon name="building-mosque" />
+            </span>
+            MANEVÎ MOLA
+          </span>
+          <h1 className={styles.title}>Allah’a en sevimli olan mekânlar</h1>
+        </div>
+        {notice && (
+          <span className={styles.toast} role="status">
+            <AppIcon name="check" /> {notice}
+          </span>
+        )}
+      </header>
+
+      <nav
+        className={styles.tabs}
+        role="tablist"
+        aria-label="Mekânlar bölümleri"
+      >
+        {TAB_ITEMS.map((item) => {
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={`${styles.tabBtn} ${active ? styles.tabBtnActive : ""}`}
+              onClick={() => selectTab(item.id)}
+            >
+              <AppIcon name={item.icon} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
       </nav>
 
-      <div className="mescidim-single-flow">
-        <section id="mescidim-vakitler" className="mescidim-flow-section">
-          <header className="mescidim-flow-heading"><span>01</span><div><small>GÜNÜN RİTMİ</small><h2>Namaz vakitleri</h2><p>Bulunduğun şehre göre sıradaki vakti ve günün tamamını tek bakışta gör.</p></div></header>
-          <PrayerTimes reward={reward} />
-        </section>
-        <MescidimLibrary stacked initialOccasion={initialOccasion} />
-      </div>
-    </>}
-    {localCommunity && <MosqueEventArchive />}
-  </div>
+      {activeTab === "vakitler" && (
+        <PrayerTimes
+          reward={reward}
+          onOpenAsma={() => selectTab("asma")}
+        />
+      )}
+
+      {activeTab === "zikir" && <MescidimZikir reward={reward} />}
+
+      {activeTab === "asma" && (
+        <MescidimLibrary mode="asma" initialOccasion={initialOccasion} />
+      )}
+
+      {activeTab === "dua" && (
+        <MescidimLibrary mode="dua" initialOccasion={initialOccasion} />
+      )}
+
+      <footer className={styles.footerAyah} aria-label="Günün ayeti">
+        <blockquote>
+          “Allah’ın mescidlerini ancak Allah’a ve âhiret gününe inanan, namazını
+          kılan, zekâtını veren ve yalnız Allah’tan korkup çekinen kimseler imar
+          edebilirler.”
+        </blockquote>
+        <a
+          href="https://kuran.diyanet.gov.tr/tefsir/Tevbe-suresi/1253/18-ayet-tefsiri"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Tevbe Sûresi, 9:18 · Diyanet Kur’an Yolu Meali{" "}
+          <AppIcon name="external-link" />
+        </a>
+      </footer>
+    </div>
+  );
 }

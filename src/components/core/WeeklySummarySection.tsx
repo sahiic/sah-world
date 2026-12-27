@@ -19,6 +19,13 @@ type WeeklySummarySectionProps = {
   now: Date;
 };
 
+const ACTIVE_REPORT_CATEGORIES = new Set<ActivityCategory>([
+  "journal",
+  "focus",
+  "mescidim",
+  "awareness",
+]);
+
 export default function WeeklySummarySection({
   daily,
   counts,
@@ -33,10 +40,10 @@ export default function WeeklySummarySection({
     return { date, count: daily.get(dayKey(date)) ?? 0 };
   });
   const maxDay = Math.max(1, ...weekDays.map((day) => day.count));
-  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
   const categoryEntries = (Object.entries(counts) as [ActivityCategory, number][])
-    .filter(([, value]) => value > 0)
+    .filter(([key, value]) => ACTIVE_REPORT_CATEGORIES.has(key) && value > 0)
     .sort((a, b) => b[1] - a[1]);
+  const total = categoryEntries.reduce((sum, [, value]) => sum + value, 0);
   let offset = 0;
   const stops = categoryEntries
     .map(([key, value]) => {

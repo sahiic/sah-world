@@ -44,58 +44,79 @@ export default function BoycottGuide({ userBoycotts, onToggleBoycott }: {
     uygun: BOYCOTT_ITEMS.filter((i) => i.status === "uygun").length,
   }), []);
 
-
   return (
     <section className="awareness-boycott">
       <header className="awareness-boycott-header">
-        <span>BİLİNÇLİ TÜKETİM REHBERİ</span>
-        <h2>Tercihini bilgiyle yap.</h2>
-        <p>{BOYCOTT_ITEMS.filter((i) => i.isActive).length} marka · {BOYCOTT_CATEGORIES.length} kategori · kaynak değerlendirmeleri.</p>
-        <p className="awareness-source-policy">Etiketler Boykot Dedektifi’nin görüşünü yansıtır; bağımsız bir uygunluk garantisi değildir. Kontrol: {new Date(`${BOYCOTT_REVIEWED_AT}T12:00:00`).toLocaleDateString("tr-TR")}. Yerel seçenekler birebir ürün veya boykot uygunluğu garantisi taşımaz.</p>
+        <div className="awareness-boycott-title-row">
+          <div>
+            <span>BİLİNÇLİ TÜKETİM REHBERİ</span>
+            <h2>Tercihini 2 saniyede kontrol et.</h2>
+          </div>
+          <p className="awareness-boycott-summary">
+            {BOYCOTT_ITEMS.filter((i) => i.isActive).length} marka · {BOYCOTT_CATEGORIES.length} kategori
+          </p>
+        </div>
       </header>
-
-      <div className="awareness-boycott-stats">
-        {(["boykot", "supheli", "uygun"] as BoycottStatus[]).map((s) => {
-          const meta = BOYCOTT_STATUS_META[s];
-          return (
-            <button
-              key={s}
-              className={`awareness-status-chip ${statusFilter === s ? "active" : ""}`}
-              style={{ "--chip-color": meta.color, "--chip-bg": meta.bg, "--chip-dark-bg": meta.darkBg } as React.CSSProperties}
-              aria-pressed={statusFilter === s}
-              onClick={() => { setStatusFilter(statusFilter === s ? "all" : s); setVisibleCount(6); }}
-            >
-              <span className="awareness-status-dot" />
-              <strong>{stats[s]}</strong>
-              <span>{meta.label}</span>
-            </button>
-          );
-        })}
-      </div>
 
       <div className="awareness-boycott-controls">
         <div className="awareness-boycott-search">
           <AppIcon name="search" />
           <input
             type="text"
-            placeholder="Marka veya alternatif ara..."
+            placeholder="Marka, şirket veya yerel alternatif ara..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setVisibleCount(6); }}
             aria-label="Marka arama"
           />
-          {search && <button onClick={() => setSearch("")} aria-label="Aramayı temizle"><AppIcon name="x" /></button>}
+          {search && (
+            <button type="button" onClick={() => setSearch("")} aria-label="Aramayı temizle">
+              <AppIcon name="x" />
+            </button>
+          )}
         </div>
+
+        <div className="awareness-boycott-stats">
+          {(["boykot", "supheli", "uygun"] as BoycottStatus[]).map((s) => {
+            const meta = BOYCOTT_STATUS_META[s];
+            return (
+              <button
+                type="button"
+                key={s}
+                className={`awareness-status-chip ${statusFilter === s ? "active" : ""}`}
+                style={{ "--chip-color": meta.color, "--chip-bg": meta.bg, "--chip-dark-bg": meta.darkBg } as React.CSSProperties}
+                aria-pressed={statusFilter === s}
+                onClick={() => { setStatusFilter(statusFilter === s ? "all" : s); setVisibleCount(6); }}
+              >
+                <span className="awareness-status-dot" />
+                <strong>{stats[s]}</strong>
+                <span>{meta.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="awareness-boycott-cats">
-          <button className={category === "all" ? "active" : ""} aria-pressed={category === "all"} onClick={() => { setCategory("all"); setVisibleCount(6); }}>
+          <button type="button" className={category === "all" ? "active" : ""} aria-pressed={category === "all"} onClick={() => { setCategory("all"); setVisibleCount(6); }}>
             <AppIcon name="list" /> Tümü
           </button>
           {BOYCOTT_CATEGORIES.map((cat) => (
-            <button key={cat.id} className={category === cat.id ? "active" : ""} aria-pressed={category === cat.id} onClick={() => { setCategory(cat.id); setVisibleCount(6); }}>
+            <button type="button" key={cat.id} className={category === cat.id ? "active" : ""} aria-pressed={category === cat.id} onClick={() => { setCategory(cat.id); setVisibleCount(6); }}>
               <AppIcon name={cat.icon} /> {cat.label}
             </button>
           ))}
         </div>
       </div>
+
+      <details className="awareness-policy-disclosure">
+        <summary>
+          <AppIcon name="info-circle" />
+          <span>Kaynak ve değerlendirme ilkesi</span>
+          <small>Son kontrol: {new Date(`${BOYCOTT_REVIEWED_AT}T12:00:00`).toLocaleDateString("tr-TR")}</small>
+        </summary>
+        <p className="awareness-source-policy">
+          Etiketler Boykot Dedektifi’nin kamuya açık değerlendirmesini yansıtır; bağımsız bir uygunluk garantisi değildir. Yerel seçenekler birebir ürün veya boykot uygunluğu garantisi taşımaz; güncel durumu kaynak bağlantısından doğrulayabilirsin.
+        </p>
+      </details>
 
       {(category !== "all" || statusFilter !== "all" || search) && (
         <p className="awareness-boycott-filter-info" role="status">
@@ -120,7 +141,11 @@ export default function BoycottGuide({ userBoycotts, onToggleBoycott }: {
         )}
       </div>
 
-      {visibleCount < filtered.length && <button className="ghost-button" onClick={() => setVisibleCount((count) => count + 6)}>Daha fazla marka ({filtered.length - visibleCount})</button>}
+      {visibleCount < filtered.length && (
+        <button type="button" className="ghost-button" onClick={() => setVisibleCount((count) => count + 6)}>
+          Daha fazla marka ({filtered.length - visibleCount})
+        </button>
+      )}
       <footer className="awareness-boycott-source">
         <AppIcon name="shield-check" />
         <div>
@@ -163,6 +188,7 @@ function BoycottCard({ item, isBoycotting, onToggle }: { item: BoycottItem; isBo
         </div>
         {item.status === "boykot" && (
           <button
+            type="button"
             className={`awareness-boycott-toggle ${isBoycotting ? "active" : ""}`}
             onClick={onToggle}
             aria-label={isBoycotting ? `${item.brandName} boykotunu kaldır` : `${item.brandName} markasını boykot et`}
@@ -178,9 +204,18 @@ function BoycottCard({ item, isBoycotting, onToggle }: { item: BoycottItem; isBo
       <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="awareness-boycott-src">Kaynak değerlendirmesi <AppIcon name="external-link" /></a>
       <div className="awareness-boycott-alts-detail">
         <span className="awareness-alt-label">YEREL SEÇENEK</span>
-        {item.alternatives.map((alt) => <div key={alt.name} className="awareness-alt-row">
-          <strong>{alt.sourceUrl ? <a href={alt.sourceUrl} target="_blank" rel="noopener noreferrer">{alt.name} ↗</a> : alt.name}</strong><small>{alt.note}</small>
-        </div>)}
+        {item.alternatives.map((alt) => (
+          <div key={alt.name} className="awareness-alt-row">
+            <strong>
+              {alt.sourceUrl ? (
+                <a href={alt.sourceUrl} target="_blank" rel="noopener noreferrer">{alt.name} ↗</a>
+              ) : (
+                alt.name
+              )}
+            </strong>
+            <small>{alt.note}</small>
+          </div>
+        ))}
       </div>
     </motion.article>
   );

@@ -54,4 +54,140 @@
 
 @media (max-width: 900px) {
   .quickAddLabel { display: none; }
+  :global(.header-quick-add .app-icon) { display: inline-flex !important; }
+}
+
+.mobileNavFive {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 2px;
+  z-index: 130 !important;
+}
+
+.mobileNavBtn {
+  min-width: 0;
+  padding: 4px 2px !important;
+  gap: 3px !important;
+}
+
+.mobileNavLabel {
+  display: block;
+  max-width: 100%;
+  font-size: 10.5px !important;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 390px) {
+  .mobileNavLabel {
+    font-size: 10px !important;
+  }
+}
+
+.profilePopover {
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.profileDivider {
+  border: 0;
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--sah-border, rgba(72, 86, 119, 0.14));
+}
+
+.profileItemActive {
+  background: #e7f4ee !important;
+  color: var(--sah-primary, #006950) !important;
+  font-weight: 650;
+}
+
+:global([data-theme="dark"]) .profileItemActive {
+  background: rgba(52, 211, 153, 0.14) !important;
+  color: #6ee7b7 !important;
+}
+
+@media (max-width: 700px) {
+  :global(.profile-identity-card) {
+    flex-shrink: 0;
+    height: auto;
+  }
+  :global(.settings-tabs) {
+    flex-shrink: 0;
+  }
+}
+
+.fidanOnlyView {
+  gap: 18px !important;
+  max-width: 980px;
+  margin-inline: auto;
+}
+
+.fidanTopBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.fidanGreeting {
+  margin: 4px 0 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+  color: var(--sah-ink, #111a16);
+}
+
+:global([data-theme="dark"]) .fidanGreeting {
+  color: #f8fafc;
+}
+
+.tourTriggerBtn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(0, 105, 80, 0.22);
+  border-radius: 999px;
+  background: #edf7f2;
+  color: var(--sah-primary, #006950);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.tourTriggerBtn:hover {
+  background: #dff2e9;
+  transform: translateY(-1px);
+}
+
+:global([data-theme="dark"]) .tourTriggerBtn {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(110, 231, 183, 0.28);
+  color: #6ee7b7;
+}
+
+.fidanStageWrap {
+  width: 100%;
+}
+
+/* Live spotlight ring on targeted button while AppTourOverlay is open */
+:global(.mobile-nav:has([data-tour-active="true"])),
+:global(.app-header:has([data-tour-active="true"])),
+:global(.app-sidebar:has([data-tour-active="true"])) {
+  z-index: 430 !important;
+}
+
+:global([data-tour-active="true"]) {
+  position: relative !important;
+  z-index: 435 !important;
+  outline: 3px solid #10b981 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.34) !important;
+  border-radius: 12px;
 }

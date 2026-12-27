@@ -30,14 +30,12 @@ export type NavigationItem = {
 };
 
 export const navigationItems: NavigationItem[] = [
-  { id: "dashboard", label: "Âlem", icon: "home" },
   {
     id: "focus",
     label: "Attention Is All You Need",
     mobileLabel: "Attention",
     icon: "target-arrow",
   },
-  { id: "quran-companion", label: "Kur’an’ı Kerim Kardeşim", icon: "book-2" },
   {
     id: "mescidim",
     label: "Allah’a en sevimli olan mekânlar",
@@ -45,12 +43,17 @@ export const navigationItems: NavigationItem[] = [
     icon: "building-mosque",
   },
   { id: "journal", label: "Günlük", icon: "notebook" },
-  { id: "awareness", label: "Mazlum Coğrafyalar", icon: "world-heart" },
-  { id: "reports", label: "Gelişim Raporlarım", icon: "chart-histogram" },
   {
-    id: "profession-school",
-    label: "Meslek ve Ahlak Okulu",
-    icon: "certificate",
+    id: "community",
+    label: "Topluluklar",
+    mobileLabel: "Topluluklar",
+    icon: "users-group",
+  },
+  {
+    id: "awareness",
+    label: "Mazlum Coğrafyalar",
+    mobileLabel: "Coğrafyalar",
+    icon: "world-heart",
   },
 ];
 
@@ -137,8 +140,9 @@ export default function SahSidebar({
     >
       <button
         className="brand sidebar-brand"
+        data-tour-id="brand"
         onClick={() => navigate("dashboard")}
-        aria-label="SAHİ ana sayfa"
+        aria-label="SAHİ fidan ana sayfa"
       >
         <span className="brand-mark">
           <AppIcon name="leaf" />
@@ -154,6 +158,7 @@ export default function SahSidebar({
           {navigationItems.map((item) => (
             <button
               key={item.id}
+              data-tour-id={`nav-${item.id}`}
               className={`${view === item.id ? "active" : ""} ${polish.navButton} ${item.mobileLabel ? polish.longNavButton : ""}`}
               onClick={() => navigate(item.id)}
               aria-current={view === item.id ? "page" : undefined}

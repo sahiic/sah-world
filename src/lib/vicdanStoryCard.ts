@@ -96,7 +96,7 @@ export function downloadVicdanStoryCard(payload: VicdanStoryPayload): void {
 
   // 3 İstatistik Kutusu
   const stats = [
-    { val: `${payload.rp}`, label: "TOPLAM RP" },
+    { val: `${payload.rp}`, label: "TOPLAM XH" },
     { val: `${payload.streak} Gün`, label: "GÜNLÜK SERİ" },
     { val: `${payload.unlockedCount}/${payload.totalCards}`, label: "BİLGİ KARTI" },
   ];
@@ -189,7 +189,7 @@ export function downloadVicdanStoryCard(payload: VicdanStoryPayload): void {
   ctx.fillText("sah-world.vercel.app", 540, 1706);
 
   const a = document.createElement("a");
-  a.download = `sahi-vicdan-yolu-${payload.rp}rp.png`;
+  a.download = `sahi-vicdan-yolu-${payload.rp}xh.png`;
   a.href = canvas.toDataURL("image/png");
   a.click();
 }

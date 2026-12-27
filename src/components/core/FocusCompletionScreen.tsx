@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Check, Coins, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Check, RotateCcw, Sparkles, Sprout } from "lucide-react";
 import MotivationQuote from "@/app/focus/components/MotivationQuote";
 import styles from "@/app/focus/focus.module.css";
 
@@ -11,6 +11,8 @@ type Props = {
   coins: number;
   note: string;
   setNote: (note: string) => void;
+  logToDailyJournal?: boolean;
+  setLogToDailyJournal?: (value: boolean) => void;
   quoteSeed: number;
   onBreak: () => void;
   onNewSession: () => void;
@@ -25,6 +27,8 @@ export default function FocusCompletionScreen({
   coins,
   note,
   setNote,
+  logToDailyJournal = false,
+  setLogToDailyJournal,
   quoteSeed,
   onBreak,
   onNewSession,
@@ -47,58 +51,63 @@ export default function FocusCompletionScreen({
           <Check aria-hidden />
         </span>
         <span className={styles.cardKicker}>
-          <Sparkles aria-hidden /> Niyet tamamlandı
+          <Sparkles aria-hidden /> Odak tamamlandı
         </span>
         <h2 id="complete-title">
           Mâşâallah! <strong>{duration} dakika</strong> odaklandın.
         </h2>
         <p>
-          Gayretin kaydedildi. Şimdi bu emeğin sende bıraktığı izi fark et.
+          Gayretin Fidanını suladı ve gelişim raporuna işlendi.
           {autoStartBreak && ` Mola ${autoStartIn} saniye içinde başlayacak.`}
         </p>
         <div className={styles.coinReward}>
-          <Coins aria-hidden />
+          <Sprout aria-hidden />
           <span>
-            <strong>+{earnedCoins} odak puanı</strong>
-            <small>Toplam birikim: {coins}</small>
+            <strong>+{earnedCoins} XH kazanıldı</strong>
+            <small>Toplam XH birikimin: {coins} XH</small>
           </span>
         </div>
         <label className={styles.shukurField}>
           <span>
-            Şükür Notu <small>isteğe bağlı</small>
+            Oturum &amp; Şükür Notu <small>isteğe bağlı</small>
           </span>
           <textarea
             value={note}
             onChange={(event) => setNote(event.target.value.slice(0, 200))}
             maxLength={200}
-            placeholder="Bu oturumda ne öğrendin, ne hissettin?"
-            rows={3}
+            placeholder="Bu oturumda ne çalıştın, sende hangi iz kaldı?"
+            rows={2}
           />
           <small>{note.length}/200</small>
         </label>
+        {setLogToDailyJournal && (
+          <label className={styles.journalBridgeToggle}>
+            <input
+              type="checkbox"
+              checked={logToDailyJournal}
+              onChange={(e) => setLogToDailyJournal(e.target.checked)}
+            />
+            <BookOpenCheck aria-hidden />
+            <span>Bugünkü Günlük sayfama da odak izi olarak ekle</span>
+          </label>
+        )}
         <MotivationQuote seed={quoteSeed} />
         <div className={styles.completeActions}>
           <button
+            type="button"
             className={styles.completePrimary}
-            onClick={() => {
-              onBreak();
-            }}
+            onClick={onBreak}
           >
             <span>Molaya Geç</span>
             <ArrowRight aria-hidden />
           </button>
-          <button
-            onClick={() => {
-              onNewSession();
-            }}
-          >
+          <button type="button" onClick={onNewSession}>
             <RotateCcw aria-hidden /> Yeni Oturum
           </button>
           <button
+            type="button"
             className={styles.completeGhost}
-            onClick={() => {
-              onFinish();
-            }}
+            onClick={onFinish}
           >
             Bitir
           </button>

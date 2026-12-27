@@ -30,6 +30,20 @@ function validDraft(value: unknown): value is Draft {
     && ['moments', 'gratitude'].every(key => Array.isArray(row[key]) && (row[key] as unknown[]).every(item => typeof item === 'string'));
 }
 
+const SABAH_QUICK_CHIPS = [
+  { id: 's-ders', label: '📚 Ders & kütüphane', sentence: 'Bugün derslerime dağılmadan odaklanmaya niyet ediyorum.' },
+  { id: 's-odak', label: '📵 Telefonsuz odak', sentence: 'Bildirimleri kısıp verimli çalışma blokları kuracağım.' },
+  { id: 's-vakit', label: '🕌 Vakitlerle ritim', sentence: 'Günü namaz vakitleriyle bölüp bereketli kullanmaya niyetliyim.' },
+  { id: 's-sukur', label: '🤲 Sabır & şükür', sentence: 'Zorluklara karşı sakin ve şükürlü kalmaya özen göstereceğim.' },
+] as const;
+
+const AKSAM_QUICK_CHIPS = [
+  { id: 'a-ders', label: '📚 Verimli çalışma', sentence: 'Bugün ders ve çalışma hedefime sadık kaldım.' },
+  { id: 'a-kutuphane', label: '🏛️ Kütüphane günü', sentence: 'Kütüphanede odaklanarak güzel bir ilerleme kaydettim.' },
+  { id: 'a-gayret', label: '😮‍💨 Yorgun ama gayretli', sentence: 'Yorucu bir gündü ama elimden gelen gayreti gösterdim.' },
+  { id: 'a-sukur', label: '🤲 Şükür & huzur', sentence: 'Bugünün nimetleri ve sakin anları için şükrediyorum.' },
+] as const;
+
 export default function JournalNotebook({ onNavigate, entries, requestedDate, requestedRitual, onToday, loading = false, recordsReady = true }: {
   onNavigate: (view: string) => void; entries?: JournalEntry[]; requestedDate?: string; requestedRitual?: JournalRitual; onToday?: () => void; loading?: boolean; recordsReady?: boolean;
 }) {
@@ -210,6 +224,65 @@ export default function JournalNotebook({ onNavigate, entries, requestedDate, re
   const statusText = writeStatus === 'saved' ? 'Sunucuya kaydedildi' : writeStatus === 'saving' ? 'Kaydediliyor…' : writeStatus === 'pending' ? 'Cihazda saklandı · bağlantı bekleniyor' : writeStatus === 'storage-error' || draftStatus === 'error' ? 'Depolama hatası · metnini kopyala' : draftStatus === 'writing' ? 'Taslak korunuyor…' : draftStatus === 'stored' ? 'Taslak bu cihazda saklandı' : 'Taslak cihazda korunur · bulut için Kaydet';
   const mainIsIntention = mode === 'full' && ritual === 'sabah';
   const mainLabel = mainIsIntention ? 'Bugünkü niyetim' : ritual === 'sabah' ? 'Bugüne bir not' : 'Bugünden kalanlar';
+  const activeFieldKey = mainIsIntention ? 'intention' : 'content';
+  const activeFieldText = mainIsIntention ? draft.intention : draft.content;
+
+  const todayFocusMins = useMemo(
+    () =>
+      store.focusSessions
+        .filter((s) => s.completed && dayKey(s.endedAt || s.startedAt) === selectedDate)
+        .reduce((sum, s) => sum + Math.max(1, Math.round(s.actualDurationSeconds / 60)), 0),
+    [selectedDate, store.focusSessions],
+  );
+
+  const quickContextChips = useMemo<Array<{ id: string; label: string; sentence: string; isTrail?: boolean }>>(() => {
+    const dynamicChips: Array<{ id: string; label: string; sentence: string; isTrail?: boolean }> = [];
+    if (todayFocusMins > 0 || trail.some((t) => t.category === 'focus')) {
+      dynamicChips.push({
+        id: 'trail-focus',
+        label: todayFocusMins > 0 ? `✓ Odak (${todayFocusMins} dk)` : '✓ Odak oturumu',
+        sentence:
+          todayFocusMins > 0
+            ? `Bugün ${todayFocusMins} dakikalık odak oturumumu tamamladım.`
+            : 'Bugün odak oturumumu tamamladım.',
+        isTrail: true,
+      });
+    }
+    if (trail.some((t) => t.category === 'mescidim')) {
+      dynamicChips.push({
+        id: 'trail-mescidim',
+        label: '✓ Mescidim izi',
+        sentence: 'Mekânlar’da zikir ve tefekkürle gün içinde soluklandım.',
+        isTrail: true,
+      });
+    }
+    if (trail.some((t) => t.category === 'awareness')) {
+      dynamicChips.push({
+        id: 'trail-awareness',
+        label: '✓ Vicdan adımı',
+        sentence: 'Mazlum Coğrafyalar’da okuma ve bilinç adımı attım.',
+        isTrail: true,
+      });
+    }
+    const presets = ritual === 'sabah' ? SABAH_QUICK_CHIPS : AKSAM_QUICK_CHIPS;
+    return [...dynamicChips, ...presets];
+  }, [ritual, todayFocusMins, trail]);
+
+  const toggleQuickChip = (sentence: string) => {
+    if (!isToday) return;
+    setDraft((current) => {
+      const currentVal = current[activeFieldKey];
+      if (currentVal.includes(sentence)) {
+        const cleaned = currentVal
+          .replace(sentence, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        return { ...current, [activeFieldKey]: cleaned };
+      }
+      const nextVal = currentVal.trim() ? `${currentVal.trim()} ${sentence}` : sentence;
+      return { ...current, [activeFieldKey]: nextVal };
+    });
+  };
   const copyText = async () => {
     const value = draftRef.current;
     const text = [value.intention, value.content, value.challenge, ...value.moments, ...value.gratitude, value.selfNote].filter(Boolean).join('\n\n');
@@ -224,9 +297,38 @@ export default function JournalNotebook({ onNavigate, entries, requestedDate, re
     {!isToday && <div className="journal-readonly-note"><AppIcon name="lock" /><span><strong>Salt okunur</strong> · Geçmiş kayıtlar değiştirilemez.</span><button type="button" className="journal-text-button" onClick={goToday}>Bugün yaz</button></div>}
     {notice && <div className={`journal-notice${draftStatus === 'error' || writeStatus === 'storage-error' ? ' is-error' : ''}`} role={draftStatus === 'error' || writeStatus === 'storage-error' ? 'alert' : 'status'}><AppIcon name={draftStatus === 'error' ? 'alert-circle' : 'info-circle'} /><span>{notice}</span></div>}
     {!isToday && !entry ? <div className="journal-empty"><AppIcon name="notebook" /><h2>{loading ? 'Kayıt yükleniyor…' : 'Bu gün için bir kayıt görünmüyor.'}</h2><p>Başka bir gün seçebilir veya bugüne dönebilirsin.</p><button type="button" className="journal-secondary" onClick={goToday}>Bugün yaz</button></div> : <>
-      <section className={`journal-editor${mode === 'quick' ? ' journal-quick-entry' : ''}`} aria-label="Günlük yazı alanı">
+      <section className={`journal-editor${mode === 'quick' ? ' journal-quick-entry' : ' journal-full-entry'}`} aria-label="Günlük yazı alanı">
         <div className="journal-editor-heading"><span>{isToday ? 'Şu an nasılsın?' : journalDateLabel(selectedDate, true)}</span>{isToday && <div role="group" aria-label="Yazma biçimi" className="journal-mode-control"><button type="button" aria-label="Hızlı Kayıt" aria-pressed={mode === 'quick'} onClick={() => chooseMode('quick')}>Hızlı</button><button type="button" aria-label="Detaylı Yaz" aria-pressed={mode === 'full'} onClick={() => chooseMode('full')}>Detaylı</button></div>}</div>
+        {isToday && mode === 'full' && (
+          <p className="journal-mode-banner" role="status">
+            <AppIcon name={ritual === 'sabah' ? 'sun' : 'moon'} />
+            <span>
+              <strong>{ritual === 'sabah' ? 'Sabah Niyeti (+20 XH)' : 'Akşam Muhasebesi (+50 XH)'}</strong> · {ritual === 'sabah' ? 'Olası zorluk, destek notu ve günün nabzı aşağıda açık.' : 'Günün anları, şükür maddeleri ve günün nabzı aşağıda açık.'}
+            </span>
+          </p>
+        )}
         <MoodPicker value={draft.mood} editable={isToday} onChange={value => setDraft(current => ({ ...current, mood: value }))} />
+        {isToday && (
+          <div className="journal-quick-chips" role="group" aria-label="Bugünden hızlı bağlam ekle">
+            <span className="journal-quick-chips-label">Tek dokunuşla ekle:</span>
+            <div className="journal-quick-chips-list">
+              {quickContextChips.map(chip => {
+                const active = activeFieldText.includes(chip.sentence);
+                return (
+                  <button
+                    type="button"
+                    key={chip.id}
+                    className={`journal-context-chip${chip.isTrail ? ' is-trail' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => toggleQuickChip(chip.sentence)}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <label className="journal-main-field"><span>{mainLabel}</span><AutoTextarea inputRef={editor} main label={mainLabel} value={mainIsIntention ? draft.intention : draft.content} readOnly={!isToday} placeholder={mainIsIntention ? 'Bugün neye özen göstermek istiyorum?' : ritual === 'sabah' ? 'Bugün niyetim…' : 'Bugünü tek cümleyle anlatırsam…'} onChange={value => setDraft(current => ({ ...current, [mainIsIntention ? 'intention' : 'content']: value }))} /></label>
         {isToday && <details ref={helper} className="journal-writing-help"><summary><AppIcon name="bulb" /> Yazmaya yardımcı ol <AppIcon name="chevron-down" /></summary><div>{['Bugün neye niyet ediyorum?', 'Bugünden aklımda kalan ne?', 'Bugün ne için şükrediyorum?', 'Kendime neyi hatırlatmak isterim?'].map(question => <button type="button" key={question} onClick={() => { setHelpQuestion(question); if (helper.current) helper.current.open = false; editor.current?.focus(); }}>{question}</button>)}</div></details>}
         {helpQuestion && <p className="journal-prompt-note"><AppIcon name="bulb" /> {helpQuestion}<button type="button" aria-label="Yazma sorusunu kaldır" onClick={() => setHelpQuestion('')}><AppIcon name="x" /></button></p>}
@@ -235,12 +337,12 @@ export default function JournalNotebook({ onNavigate, entries, requestedDate, re
       </section>
       {(mode === 'full' || !isToday) && <div className="journal-details">
         {ritual === 'sabah' && <>
-          <Fold title="Karşıma çıkabilecek zorluk" icon="route" filled={Boolean(draft.challenge)}><Field label="Zorlukla nasıl karşılaşmak isterim?" value={draft.challenge} editable={isToday} onChange={value => setDraft(current => ({ ...current, challenge: value }))} /></Fold>
+          <Fold title="Karşıma çıkabilecek zorluk" icon="route" filled={Boolean(draft.challenge)} defaultOpen={isToday}><Field label="Zorlukla nasıl karşılaşmak isterim?" value={draft.challenge} editable={isToday} onChange={value => setDraft(current => ({ ...current, challenge: value }))} /></Fold>
           <Fold title="Niyetimi destekleyen not" icon="pencil" filled={Boolean(draft.content)}><Field label="Niyetime eşlik eden not" value={draft.content} editable={isToday} onChange={value => setDraft(current => ({ ...current, content: value }))} /></Fold>
         </>}
         {ritual === 'aksam' && <>
+          <Fold title="Şükrettiklerim" icon="heart" filled={draft.gratitude.some(Boolean)} defaultOpen={isToday}><p className="journal-section-note">Tek bir nimet bile günü anlamlandırır (+20 XH şükür izi).</p><NumberedList values={draft.gratitude} editable={isToday} label="Fark ettiğim bir nimet" onChange={(index, value) => updateList('gratitude', index, value)} /></Fold>
           <Fold title="Bugünün anları" icon="sparkles" filled={draft.moments.some(Boolean)}><NumberedList values={draft.moments} editable={isToday} label="Bugünden bir an" onChange={(index, value) => updateList('moments', index, value)} onAdd={() => setDraft(current => ({ ...current, moments: [...current.moments, ''] }))} /></Fold>
-          <Fold title="Şükrettiklerim" icon="heart" filled={draft.gratitude.some(Boolean)}><p className="journal-section-note">Kaydettiğinde Şükür Defterim ile ilişkilendirilir. Tek bir nimet de yeter.</p><NumberedList values={draft.gratitude} editable={isToday} label="Fark ettiğim bir nimet" onChange={(index, value) => updateList('gratitude', index, value)} /></Fold>
           <Fold title="Kendime bir not" icon="message-circle" filled={Boolean(draft.selfNote)}><Field label="Yarınki kendime not" value={draft.selfNote} editable={isToday} onChange={value => setDraft(current => ({ ...current, selfNote: value }))} /></Fold>
           {draft.intention && <Fold title="Bu kayıttaki niyet" icon="sun" filled><Field label="Kaydımın niyeti" value={draft.intention} editable={isToday} onChange={value => setDraft(current => ({ ...current, intention: value }))} /></Fold>}
         </>}
@@ -266,13 +368,13 @@ function AutoTextarea({ value, onChange, label, placeholder = '', readOnly, main
 function Field({ label, value, editable, onChange }: { label: string; value: string; editable: boolean; onChange: (value: string) => void }) {
   return <label className="journal-field"><span>{label}</span><AutoTextarea value={value} onChange={onChange} label={label} readOnly={!editable} /></label>;
 }
-function Fold({ title, icon, filled = false, caption, children }: { title: string; icon: string; filled?: boolean; caption?: string; children: React.ReactNode }) {
+function Fold({ title, icon, filled = false, caption, defaultOpen = false, children }: { title: string; icon: string; filled?: boolean; caption?: string; defaultOpen?: boolean; children: React.ReactNode }) {
   const id = useId();
-  return <details className="journal-fold"><summary aria-controls={id}><span><AppIcon name={icon} />{title}</span><span>{filled && <small>Dolu</small>}{caption && <small>{caption}</small>}<AppIcon name="chevron-down" /></span></summary><div id={id} className="journal-fold-body">{children}</div></details>;
+  return <details className="journal-fold" open={defaultOpen || undefined}><summary aria-controls={id}><span><AppIcon name={icon} />{title}</span><span>{filled && <small>Dolu</small>}{caption && <small>{caption}</small>}<AppIcon name="chevron-down" /></span></summary><div id={id} className="journal-fold-body">{children}</div></details>;
 }
 function NumberedList({ values, editable, label, onChange, onAdd }: { values: string[]; editable: boolean; label: string; onChange: (index: number, value: string) => void; onAdd?: () => void }) {
   return <div className="journal-numbered-list">{(values.length ? values : ['', '', '']).map((value, index) => <label key={index}><span>{index + 1}</span><AutoTextarea value={value} onChange={next => onChange(index, next)} label={`${label} ${index + 1}`} placeholder={label + '…'} readOnly={!editable} /></label>)}{editable && onAdd && <button type="button" className="journal-text-button" onClick={onAdd}><AppIcon name="plus" /> Bir an daha ekle</button>}</div>;
 }
 function ActivityTrail({ items, loading, onNavigate }: { items: IntegratedActivity[]; loading: boolean; onNavigate: (view: string) => void }) {
-  return loading ? <p className="journal-section-note" role="status">Günün izi yükleniyor…</p> : !items.length ? <p className="journal-section-note">Bugüne ait başka bir hareket görünmüyor. Kur’an, odak ve ders kayıtların burada yer alır.</p> : <ol className="journal-activity-list">{items.map(item => <li key={`${item.category}-${item.id}`}><button type="button" onClick={() => onNavigate(item.sourceView)}><AppIcon name="circle-check" /><span><strong>{item.label}</strong><small>{item.detail}</small></span><time dateTime={item.occurredAt}>{new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }).format(new Date(item.occurredAt))}</time><AppIcon name="chevron-right" /></button></li>)}</ol>;
+  return loading ? <p className="journal-section-note" role="status">Günün izi yükleniyor…</p> : !items.length ? <p className="journal-section-note">Bugüne ait başka bir hareket görünmüyor. Odak, mekânlar ve farkındalık adımların burada yer alır.</p> : <ol className="journal-activity-list">{items.map(item => <li key={`${item.category}-${item.id}`}><button type="button" onClick={() => onNavigate(item.sourceView)}><AppIcon name="circle-check" /><span><strong>{item.label}</strong><small>{item.detail}</small></span><time dateTime={item.occurredAt}>{new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }).format(new Date(item.occurredAt))}</time><AppIcon name="chevron-right" /></button></li>)}</ol>;
 }

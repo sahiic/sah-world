@@ -6,15 +6,22 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { buildSearchIndex } from "@/lib/activity";
 import { useJourneyStore } from "@/store/useJourneyStore";
 
+const ACTIVE_SEARCH_CATEGORIES = new Set([
+  "journal",
+  "focus",
+  "mescidim",
+  "awareness",
+]);
+
 const destinations = [
-  ["dashboard", "Âlem", "home"],
+  ["dashboard", "Fidanım", "leaf"],
   ["focus", "Attention Is All You Need", "target-arrow"],
-  ["quran-companion", "Kur’an’ı Kerim Kardeşim", "book-2"],
   ["mescidim", "Allah’a en sevimli olan mekânlar", "building-mosque"],
   ["journal", "Günlük", "notebook"],
+  ["community", "Topluluklar", "users-group"],
   ["awareness", "Mazlum Coğrafyalar", "world-heart"],
+  ["profile", "Profilim ve rozetlerim", "award"],
   ["reports", "Gelişim Raporlarım", "chart-histogram"],
-  ["profession-school", "Meslek ve Ahlak Okulu", "certificate"],
 ] as const;
 
 export default function CommandPalette({
@@ -30,7 +37,13 @@ export default function CommandPalette({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const index = useMemo(() => buildSearchIndex(store), [store]);
+  const index = useMemo(
+    () =>
+      buildSearchIndex(store).filter((item) =>
+        ACTIVE_SEARCH_CATEGORIES.has(item.category),
+      ),
+    [store],
+  );
   const normalized = query.trim().toLocaleLowerCase("tr-TR");
   const records = normalized
     ? index.filter((item) => item.searchable.includes(normalized)).slice(0, 8)
@@ -117,7 +130,7 @@ export default function CommandPalette({
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Notlarda, görevlerde ve bölümlerde ara…"
+                placeholder="Bölümlerde ve günlük kayıtlarında ara…"
                 aria-label="Arama"
                 aria-activedescendant={
                   resultCount ? `command-result-${activeIndex}` : undefined

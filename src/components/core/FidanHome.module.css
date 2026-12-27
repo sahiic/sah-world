@@ -1,0 +1,665 @@
+.shell {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.greetingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dateKicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sah-primary-mid, #007d5f);
+}
+
+.greeting {
+  margin: 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.2;
+  color: var(--sah-ink, #111a16);
+}
+
+.topPills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.streakPill {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #fff6e6;
+  border: 1px solid rgba(197, 160, 89, 0.36);
+  color: #8a5a12;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.streakPill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(197, 160, 89, 0.65);
+}
+
+.streakPillShielded {
+  background: #e9f8f1;
+  border-color: rgba(0, 105, 80, 0.42);
+  color: #006950;
+}
+
+.shieldMiniCount {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.16);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.emanetCard {
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f3faf6 0%, #fffbf0 100%);
+  border: 1.5px solid rgba(0, 105, 80, 0.24);
+  box-shadow: 0 10px 26px rgba(0, 50, 38, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.emanetBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.emanetIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #006950;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.emanetBody strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--sah-ink, #111a16);
+}
+
+.emanetBody p {
+  margin: 3px 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #465a52;
+}
+
+.emanetBody small {
+  font-size: 12px;
+  color: #5b6e67;
+}
+
+.emanetActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.emanetActivateBtn,
+.emanetCancelBtn {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.emanetActivateBtn {
+  border: 0;
+  background: #006950;
+  color: #ffffff;
+}
+
+.emanetActivateBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.emanetCancelBtn {
+  border: 1px solid rgba(0, 105, 80, 0.3);
+  background: #ffffff;
+  color: #006950;
+}
+
+.emanetCloseBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+  background: transparent;
+  color: #52665e;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.fidanMetaRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.atmospherePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e6f7ef;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tourBtn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 105, 80, 0.22);
+  background: #edf7f2;
+  color: var(--sah-primary, #006950);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.tourBtn:hover {
+  background: #dff1e8;
+  transform: translateY(-1px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Living Fidan Stage Card — lightweight GPU-safe gradients & 2 cheap keyframes */
+.fidanCard {
+  position: relative;
+  border-radius: 26px;
+  padding: 24px 24px 22px;
+  color: #f3fbf7;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(110, 231, 183, 0.22) 0%, transparent 52%),
+    linear-gradient(160deg, #0b3329 0%, #0e4a3b 52%, #082920 100%);
+  box-shadow: 0 20px 50px rgba(8, 41, 32, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.fidanCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stageChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(167, 243, 208, 0.22);
+  font-size: 12px;
+  font-weight: 700;
+  color: #d1fae5;
+}
+
+.xpBadge {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fde68a;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stageButton {
+  position: relative;
+  width: 100%;
+  min-height: 230px;
+  padding: 10px 0 4px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stageButton:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 4px;
+}
+
+.fidanSvg {
+  width: min(260px, 76%);
+  height: auto;
+  display: block;
+}
+
+.sunAura {
+  animation: fidanGlow 4.6s ease-in-out infinite;
+  transform-origin: 150px 110px;
+}
+
+.plantSway {
+  transform-origin: 150px 192px;
+  animation: fidanBreeze 5.8s ease-in-out infinite;
+}
+
+.plantRustle {
+  transform-origin: 150px 192px;
+  animation: fidanTap 560ms ease-out 1;
+}
+
+@keyframes fidanGlow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes fidanBreeze {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+@keyframes fidanTap {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.06) rotate(-2.4deg); }
+  65% { transform: scale(1.03) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.stageHint {
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7ece0;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  max-width: 92%;
+}
+
+.progressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.progressRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.progressRow strong {
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.progressRow span {
+  font-size: 12.5px;
+  color: #a7d9c9;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #6ee7b7, #fbbf24);
+  transition: width 350ms ease;
+}
+
+/* Right Column: Today's 3 Calm Steps */
+.sideStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stepsCard {
+  border-radius: 22px;
+  padding: 20px;
+  background: var(--color-white, #ffffff);
+  border: 1px solid var(--sah-border, rgba(0, 105, 80, 0.12));
+  box-shadow: 0 10px 28px rgba(0, 35, 102, 0.045);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.stepsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stepsHead h2 {
+  margin: 0;
+  font-family: var(--font-noto-serif), Georgia, serif;
+  font-size: 19px;
+  color: var(--sah-ink, #111a16);
+}
+
+.stepsCount {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eaf6f0;
+  color: var(--sah-primary, #006950);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stepBtn {
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(0, 105, 80, 0.12);
+  background: #f8fbf9;
+  color: var(--sah-ink, #111a16);
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.stepBtn:hover {
+  background: #eef8f3;
+  border-color: rgba(0, 105, 80, 0.28);
+  transform: translateY(-1px);
+}
+
+.stepDone {
+  background: #ecf8f2;
+  border-color: rgba(0, 105, 80, 0.3);
+}
+
+.stepIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #e2f4ec;
+  color: var(--sah-primary, #006950);
+  font-size: 19px;
+}
+
+.stepDone .stepIcon {
+  background: var(--sah-primary, #006950);
+  color: #ffffff;
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stepText strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sah-ink, #111a16);
+}
+
+.stepText small {
+  font-size: 12px;
+  color: #5a6c65;
+  line-height: 1.35;
+}
+
+.communityBanner {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 105, 80, 0.16);
+  background: linear-gradient(135deg, #f0faf5, #e6f5ee);
+  color: var(--sah-ink, #111a16);
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.communityBanner:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 105, 80, 0.1);
+}
+
+.communityBannerIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--sah-primary, #006950);
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.communityBanner strong {
+  display: block;
+  font-size: 14px;
+  color: var(--sah-ink, #111a16);
+}
+
+.communityBanner small {
+  display: block;
+  font-size: 12px;
+  color: #4b6159;
+  margin-top: 2px;
+}
+
+/* Dark theme */
+:global([data-theme="dark"]) .greeting {
+  color: #f8fafc;
+}
+
+:global([data-theme="dark"]) .dateKicker {
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .streakPill {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.28);
+  color: #fde68a;
+}
+
+:global([data-theme="dark"]) .streakPillShielded {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(110, 231, 183, 0.42);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .emanetCard {
+  background: linear-gradient(135deg, #102620 0%, #17271f 100%);
+  border-color: rgba(110, 231, 183, 0.24);
+}
+
+:global([data-theme="dark"]) .emanetBody strong {
+  color: #f4faf7;
+}
+
+:global([data-theme="dark"]) .emanetBody p,
+:global([data-theme="dark"]) .emanetBody small {
+  color: #b4cec3;
+}
+
+:global([data-theme="dark"]) .emanetActivateBtn {
+  background: #10b981;
+  color: #04221a;
+}
+
+:global([data-theme="dark"]) .emanetCancelBtn {
+  background: #163028;
+  border-color: rgba(110, 231, 183, 0.3);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .emanetCloseBtn {
+  border-color: rgba(110, 231, 183, 0.22);
+  color: #b4cec3;
+}
+
+:global([data-theme="dark"]) .tourBtn {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(110, 231, 183, 0.28);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .stepsCard {
+  background: #10241e;
+  border-color: rgba(110, 231, 183, 0.16);
+}
+
+:global([data-theme="dark"]) .stepsHead h2,
+:global([data-theme="dark"]) .stepText strong,
+:global([data-theme="dark"]) .communityBanner strong {
+  color: #f4faf7;
+}
+
+:global([data-theme="dark"]) .stepsCount {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .stepBtn {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(110, 231, 183, 0.14);
+  color: #f4faf7;
+}
+
+:global([data-theme="dark"]) .stepText small,
+:global([data-theme="dark"]) .communityBanner small {
+  color: #a6c4b9;
+}
+
+:global([data-theme="dark"]) .stepIcon {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .communityBanner {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(11, 51, 41, 0.6));
+  border-color: rgba(110, 231, 183, 0.2);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .fidanCard {
+    padding: 18px 16px 16px;
+    border-radius: 22px;
+  }
+  .stageButton {
+    min-height: 196px;
+  }
+  .fidanSvg {
+    width: min(215px, 68%);
+  }
+  .stepsCard {
+    padding: 16px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunAura,
+  .plantSway,
+  .plantRustle {
+    animation: none !important;
+  }
+}

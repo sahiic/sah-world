@@ -164,7 +164,7 @@ export default function CardioidMotif() {
               cx={s.x}
               cy={s.y}
               r={s.radius}
-              fill={s.bright ? '#e9dcff' : '#d8dcff'}
+              fill={s.bright ? '#d1fae5' : '#a7f3d0'}
               opacity={s.opacity}
             />
           ))}
@@ -180,9 +180,9 @@ export default function CardioidMotif() {
               </desc>
               <defs>
                 <radialGradient id={`${uid}-atmosphere`}>
-                  <stop offset="0" stopColor="#a78bfa" stopOpacity="0.17" />
-                  <stop offset="0.7" stopColor="#6366f1" stopOpacity="0.06" />
-                  <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
+                  <stop offset="0" stopColor="#34d399" stopOpacity="0.18" />
+                  <stop offset="0.7" stopColor="#059669" stopOpacity="0.06" />
+                  <stop offset="1" stopColor="#059669" stopOpacity="0" />
                 </radialGradient>
               </defs>
               <g
@@ -196,7 +196,7 @@ export default function CardioidMotif() {
               >
                 <circle cx={CENTER} cy={CENTER} r="254" fill={`url(#${uid}-atmosphere)`} />
                 <circle className={styles.boundary} cx={CENTER} cy={CENTER} r={RADIUS} />
-                <g aria-hidden="true" stroke="#9d90f8" strokeWidth="0.9">
+                <g aria-hidden="true" stroke="#5eead4" strokeWidth="0.9">
                   {threads.map((thread, index) => (
                     <line
                       key={index}

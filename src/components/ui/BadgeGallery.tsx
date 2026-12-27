@@ -44,12 +44,29 @@ function BadgeCard({ status }: { status: BadgeStatus }) {
   )
 }
 
+const ACTIVE_BADGE_CATEGORIES = new Set([
+  'general',
+  'journal',
+  'focus',
+  'mescidim',
+])
+
 export default function BadgeGallery() {
-  const { badges, streaks, earnedCount, totalCount } = useAchievements()
+  const { badges } = useAchievements()
+  const activeBadges = useMemo(
+    () => badges.filter(b => ACTIVE_BADGE_CATEGORIES.has(b.badge.category)),
+    [badges],
+  )
+  const earnedCount = useMemo(
+    () => activeBadges.filter(b => b.earned).length,
+    [activeBadges],
+  )
+  const totalCount = activeBadges.length
+  const { streaks } = useAchievements()
 
   const grouped = useMemo(() => {
     const map = new Map<string, BadgeStatus[]>()
-    for (const b of badges) {
+    for (const b of activeBadges) {
       const cat = b.badge.category
       const list = map.get(cat) ?? []
       list.push(b)
@@ -57,12 +74,12 @@ export default function BadgeGallery() {
     }
     const earned: BadgeStatus[] = []
     const locked: BadgeStatus[] = []
-    for (const b of badges) {
+    for (const b of activeBadges) {
       if (b.earned) earned.push(b)
       else locked.push(b)
     }
     return { map, earned, locked }
-  }, [badges])
+  }, [activeBadges])
 
   return (
     <div className="achievements-view">

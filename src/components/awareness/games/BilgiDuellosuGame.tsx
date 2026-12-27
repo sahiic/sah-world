@@ -579,7 +579,7 @@ export default function BilgiDuellosuGame({
 
         {opponentLeft && (
           <small style={{ color: "#b45309", fontWeight: 700 }}>
-            Rakip odadan ayrıldı — kalan soruları tamamlayıp RP ödülünü alabilirsin.
+            Rakip odadan ayrıldı — kalan soruları tamamlayıp XH ödülünü alabilirsin.
           </small>
         )}
 
@@ -645,7 +645,7 @@ export default function BilgiDuellosuGame({
           <span className={styles.duelPlayerName}>{me.displayName}</span>
           <span className={styles.duelPlayerScore}>{myScore}</span>
         </div>
-        <span className={styles.duelVsBadge}>+{reward.rpEarned} RP</span>
+        <span className={styles.duelVsBadge}>+{reward.rpEarned} XH</span>
         <div className={`${styles.duelPlayerCol} ${styles.duelPlayerColRight}`}>
           <span className={styles.duelPlayerName}>{opponent?.displayName ?? "Rakip"}</span>
           <span className={styles.duelPlayerScore}>{oppScore}</span>
@@ -683,7 +683,7 @@ export default function BilgiDuellosuGame({
           Rövanş
         </button>
         <button type="button" className={styles.primaryBtn} onClick={handleClaimReward}>
-          <AppIcon name="sparkles" /> Ödülü Al (+{reward.rpEarned} RP &amp; Story Kartı)
+          <AppIcon name="sparkles" /> Ödülü Al (+{reward.rpEarned} XH &amp; Story Kartı)
         </button>
       </div>
     </div>

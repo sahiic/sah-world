@@ -134,12 +134,18 @@ export default function BoykotSecGame({
         </div>
       )}
 
-      <div className={styles.actionRow}>
-        <button type="button" className={styles.primaryBtn} disabled={!picked} onClick={handleNext}>
-          {step === rounds.length - 1 ? "Sonucu Gör" : "Sonraki Tur"}{" "}
-          <AppIcon name="arrow-right" />
-        </button>
-      </div>
+      {picked ? (
+        <div className={styles.actionRow}>
+          <button type="button" className={styles.primaryBtn} onClick={handleNext}>
+            {step === rounds.length - 1 ? "Sonucu Gör" : "Sonraki Tur"}{" "}
+            <AppIcon name="arrow-right" />
+          </button>
+        </div>
+      ) : (
+        <p style={{ margin: "6px 0 0", fontSize: 12.5, opacity: 0.72, textAlign: "center" }}>
+          Devam etmek için iki karttan birini seç.
+        </p>
+      )}
     </div>
   );
 }

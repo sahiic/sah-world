@@ -1,16 +1,44 @@
 "use client";
+import { useState } from "react";
 import { AppIcon } from "@/components/ui/AppIcon";
+import { COMMUNITY_TEMPLATES } from "@/lib/communityHub";
 import type { GroupPreview } from "./CommunityView";
+import styles from "./CommunityHub.module.css";
 
 export function CreateGroupForm({
   busy,
+  initialName = "",
+  initialDescription = "",
   onSubmit,
 }: {
   busy: boolean;
+  initialName?: string;
+  initialDescription?: string;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
+  const [name, setName] = useState(initialName);
+  const [description, setDescription] = useState(initialDescription);
+
   return (
     <form onSubmit={onSubmit}>
+      <div className={styles.modalTemplates}>
+        <span className={styles.modalTemplatesLabel}>Hazır çember şablonu seç (isteğe bağlı):</span>
+        <div className={styles.modalTemplateRow}>
+          {COMMUNITY_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              className={styles.modalTemplateChip}
+              onClick={() => {
+                setName(tpl.name);
+                setDescription(tpl.description);
+              }}
+            >
+              {tpl.name}
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="field">
         <span>Grup adı</span>
         <input
@@ -19,6 +47,8 @@ export function CreateGroupForm({
           maxLength={60}
           required
           autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           placeholder="Örn. Sabah Halkası"
         />
       </label>
@@ -30,6 +60,8 @@ export function CreateGroupForm({
           name="description"
           maxLength={240}
           rows={3}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
           placeholder="Bu grupta neyi birlikte sürdüreceksiniz?"
         />
       </label>
@@ -106,4 +138,3 @@ export function JoinGroupForm({
     </form>
   );
 }
-

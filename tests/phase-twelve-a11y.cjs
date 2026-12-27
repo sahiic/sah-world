@@ -18,5 +18,5 @@ test('clipboard outcomes are announced and decorative mosque SVG is hidden', () 
   const summary = read('src/components/ui/WeeklySummaryCard.tsx');
   assert.match(summary, /role="status"/);
   assert.match(summary, /Kopyalanamadı/);
-  assert.match(read('src/components/core/MescidimView.tsx'), /<svg[^>]*aria-hidden="true"/);
+  assert.match(read('src/components/core/MescidimView.tsx'), /kickerIcon[^>]*aria-hidden="true"/);
 });

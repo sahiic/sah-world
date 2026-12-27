@@ -26,7 +26,7 @@ export const PRAYER_DEFINITIONS: Array<{ key: PrayerTimingKey; label: string; ic
   { key: 'Fajr', label: 'İmsak', icon: 'sunrise' },
   { key: 'Sunrise', label: 'Güneş', icon: 'sun-high' },
   { key: 'Dhuhr', label: 'Öğle', icon: 'sun' },
-  { key: 'Asr', label: 'İkindi', icon: 'cloud-sun' },
+  { key: 'Asr', label: 'İkindi', icon: 'sun-low' },
   { key: 'Maghrib', label: 'Akşam', icon: 'sunset-2' },
   { key: 'Isha', label: 'Yatsı', icon: 'moon-stars' },
 ]

@@ -34,21 +34,38 @@ const AdamAsmacaGame = dynamic(() => import("./games/AdamAsmacaGame"), { ssr: fa
 const BirlestirmeGame = dynamic(() => import("./games/BirlestirmeGame"), { ssr: false });
 const PuzzleGame = dynamic(() => import("./games/PuzzleGame"), { ssr: false });
 
+type HubTab = "games" | "cards" | "sources";
 type CardFilter = "all" | "filistin" | "dogu_turkistan";
 type SourceFilter = "all" | CuratedSource["kind"];
+
+const DAILY_CHALLENGE_KEY = "sah-vicdan-daily-challenge-v1";
+const DAILY_BONUS_XH = 20;
+
+function pickDailySoloGame(dateKey: string): MiniGameMeta {
+  const soloPool = MINI_GAMES.filter((g) => g.id !== "duello");
+  const pool = soloPool.length > 0 ? soloPool : MINI_GAMES;
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i++) {
+    hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  }
+  return pool[hash % pool.length] ?? MINI_GAMES[0];
+}
 
 export default function VicdanYoluHub({
   onOpenPanel,
 }: {
-  onOpenPanel?: (panel: "story" | "actions" | "quiz") => void;
+  onOpenPanel?: (panel: "story" | "actions" | "games") => void;
 }) {
   const user = useAuthStore((s) =>
     s.session?.access_token === "mock-token" ? null : s.session?.user ?? null,
   );
   const profileName = useAuthStore((s) => s.profile?.display_name || "SAHİ Üyesi");
+  const storeXp = useJourneyStore((s) => s.xp);
   const addXP = useJourneyStore((s) => s.addXP);
 
   const [state, setState] = useState<VicdanYoluState>(defaultVicdanState);
+  const [hubTab, setHubTab] = useState<HubTab>("games");
+  const [dailyDoneDate, setDailyDoneDate] = useState<string | null>(null);
   const [cardFilter, setCardFilter] = useState<CardFilter>("all");
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
   const [activeGame, setActiveGame] = useState<MiniGameMeta | null>(null);
@@ -60,9 +77,18 @@ export default function VicdanYoluHub({
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const todayKey = useMemo(() => getLocalDateKey(0), []);
+  const dailyGame = useMemo(() => pickDailySoloGame(todayKey), [todayKey]);
+  const isDailyDone = dailyDoneDate === todayKey;
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setState(loadVicdanState());
+      try {
+        setDailyDoneDate(window.localStorage.getItem(DAILY_CHALLENGE_KEY));
+      } catch {
+        /* ignore */
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -85,7 +111,8 @@ export default function VicdanYoluHub({
     return () => window.removeEventListener("keydown", onKey);
   }, [activeGame]);
 
-  const rankInfo = useMemo(() => getVicdanRankInfo(state.rp), [state.rp]);
+  const effectiveXh = Math.max(storeXp, state.rp);
+  const rankInfo = useMemo(() => getVicdanRankInfo(effectiveXh), [effectiveXh]);
 
   const filteredCards = useMemo(
     () =>
@@ -105,9 +132,12 @@ export default function VicdanYoluHub({
 
   const completeMiniGame = useCallback(
     async (game: MiniGameMeta, payload?: MiniGameCompletePayload) => {
-      const rpAward = payload?.rpEarned ?? game.rpReward;
       const today = getLocalDateKey(0);
       const yesterday = getLocalDateKey(-1);
+      const earnedDailyBonus =
+        game.id === dailyGame.id && dailyDoneDate !== today ? DAILY_BONUS_XH : 0;
+      const rpAward = (payload?.rpEarned ?? game.rpReward) + earnedDailyBonus;
+
       const nextStreak =
         state.lastPlayDate === today
           ? state.streak
@@ -128,8 +158,8 @@ export default function VicdanYoluHub({
         ? [...state.unlockedCards, nextCard.id]
         : state.unlockedCards;
 
-      const prevTier = getVicdanRankInfo(state.rp).tierName;
-      const nextRp = state.rp + rpAward;
+      const prevTier = getVicdanRankInfo(Math.max(storeXp, state.rp)).tierName;
+      const nextRp = Math.max(storeXp, state.rp) + rpAward;
       const nextTier = getVicdanRankInfo(nextRp).tierName;
 
       const nextState: VicdanYoluState = {
@@ -148,32 +178,49 @@ export default function VicdanYoluHub({
       setState(nextState);
       saveVicdanState(nextState);
 
-      // SAHİ mevcut XH + Supabase xp_events entegrasyonu
-      const xhBonus = 15;
-      addXP(xhBonus);
+      if (earnedDailyBonus > 0) {
+        setDailyDoneDate(today);
+        try {
+          window.localStorage.setItem(DAILY_CHALLENGE_KEY, today);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      // SAHİ birleşik XH + Supabase xp_events entegrasyonu
+      addXP(rpAward);
       if (user) {
         await recordXpEvent({
           sourceType: "vicdan_yolu_game",
           sourceId: `${game.id}:${today}:${nextState.gamesPlayed}`,
-          label: `Vicdan Yolu · ${game.title}`,
-          amount: xhBonus,
+          label:
+            earnedDailyBonus > 0
+              ? `Vicdan Yolu · Günün Görevi (${game.title})`
+              : `Vicdan Yolu · ${game.title}`,
+          amount: rpAward,
         });
       }
 
       setToast(
         nextTier !== prevTier
-          ? `Yeni rütbe: ${nextTier}! (+${rpAward} RP)`
-          : `+${rpAward} RP & +${xhBonus} XH kazanıldı`,
+          ? `Yeni kademe: ${nextTier}! (+${rpAward} XH)`
+          : earnedDailyBonus > 0
+            ? `Günün Vicdan Görevi tamamlandı! (+${rpAward} XH)`
+            : `+${rpAward} XH kazanıldı`,
       );
+      const baseSummary =
+        payload?.summary ??
+        `${game.title} tamamlandı; XH puanın, günlük serin ve bilgi kartın kaydedildi.`;
       setLastResult({
         rpEarned: rpAward,
         summary:
-          payload?.summary ??
-          `${game.title} tamamlandı; RP, günlük seri ve bilgi kartı kaydedildi.`,
+          earnedDailyBonus > 0
+            ? `${baseSummary} Günün Vicdan Görevi bonusu (+${DAILY_BONUS_XH} XH) eklendi.`
+            : baseSummary,
         unlockedCard: nextCard,
       });
     },
-    [addXP, state, user],
+    [addXP, dailyDoneDate, dailyGame.id, state, storeXp, user],
   );
 
   const openGameModal = (game: MiniGameMeta) => {
@@ -196,7 +243,7 @@ export default function VicdanYoluHub({
   const handleShareStory = (gameTitle?: string, summary?: string, unlockedCard?: KnowledgeCard | null) => {
     downloadVicdanStoryCard({
       rankName: rankInfo.fullName,
-      rp: state.rp,
+      rp: effectiveXh,
       streak: state.streak,
       unlockedCount: state.unlockedCards.length,
       totalCards: KNOWLEDGE_CARDS.length,
@@ -209,25 +256,23 @@ export default function VicdanYoluHub({
 
   const buildWhatsappHref = (gameTitle?: string) => {
     const line = gameTitle
-      ? `SAHİ World Vicdan Yolu’nda ${gameTitle} tamamladım! Rütbem: ${rankInfo.fullName} (${state.rp} RP).`
-      : `SAHİ World Vicdan Yolu’nda rütbem ${rankInfo.fullName} (${state.rp} RP · ${state.unlockedCards.length}/${KNOWLEDGE_CARDS.length} bilgi kartı).`;
+      ? `SAHİ World Vicdan Yolu’nda ${gameTitle} tamamladım! Kademem: ${rankInfo.fullName} (${effectiveXh} XH).`
+      : `SAHİ World Vicdan Yolu’nda kademem ${rankInfo.fullName} (${effectiveXh} XH · ${state.unlockedCards.length}/${KNOWLEDGE_CARDS.length} bilgi kartı).`;
     const url = typeof window !== "undefined" ? `${window.location.origin}/farkindalik/filistin` : "https://sah-world.vercel.app";
     return `https://wa.me/?text=${encodeURIComponent(`${line}\n${url}`)}`;
   };
 
   return (
     <div className={styles.hub}>
-      {/* 1. HERO & RANK ÖZETİ */}
+      {/* 1. KOMPAKT HERO & BİLİNÇ KADEMESİ */}
       <section className={styles.heroBanner}>
-        <div>
+        <div className={styles.heroCopy}>
           <span className={styles.eyebrow}>
-            <AppIcon name="plant" /> VİCDAN YOLU · 6 MİNİ OYUN
+            <AppIcon name="plant" /> VİCDAN YOLU · BİLİNÇ STÜDYOSU
           </span>
           <h2 className={styles.heroTitle}>Oynayarak Öğren, Hafızayı Taze Tut</h2>
           <p className={styles.heroDesc}>
-            Mazlum Coğrafyalar’daki kaynaklı bilgileri, boykot rehberini ve seçilmiş bağımsız
-            kanalları 2 dakikalık mini oyunlarla pekiştir. Üyeliksiz anında oynanır; SAHİ hesabınla
-            girdiğinde XH puanların Supabase’e işlenir.
+            Kaynaklı bilgileri, boykot bilincini ve bağımsız kanalları 2 dakikalık mini oyunlarla pekiştir; her adım XH olarak Fidanına işlenir.
           </p>
         </div>
 
@@ -237,10 +282,10 @@ export default function VicdanYoluHub({
               <AppIcon name={rankInfo.icon} />
             </div>
             <div>
-              <div className={styles.rankLabel}>MEVCUT RÜTBE</div>
+              <div className={styles.rankLabel}>BİLİNÇ KADEMESİ</div>
               <div className={styles.rankName}>{rankInfo.fullName}</div>
             </div>
-            <span className={styles.rpPill}>{state.rp} RP</span>
+            <span className={styles.rpPill}>{effectiveXh} XH</span>
           </div>
 
           <div className={styles.progressTrack}>
@@ -249,24 +294,24 @@ export default function VicdanYoluHub({
           <div className={styles.progressMeta}>
             <span>{rankInfo.remainingText}</span>
             <span className={styles.syncBadge}>
-              {user ? "Supabase XH Eşitli" : "Yerel Kayıt"}
+              {user ? "XH Eşitli" : "Yerel Kayıt"}
             </span>
           </div>
 
           <div className={styles.statsRow}>
             <div className={styles.statBox}>
               <strong>{state.streak}</strong>
-              <span>Günlük Seri</span>
+              <span>Seri</span>
             </div>
             <div className={styles.statBox}>
               <strong>
                 {state.unlockedCards.length}/{KNOWLEDGE_CARDS.length}
               </strong>
-              <span>Bilgi Kartı</span>
+              <span>Kart</span>
             </div>
             <div className={styles.statBox}>
               <strong>{state.gamesPlayed}</strong>
-              <span>Tamamlanan</span>
+              <span>Oyun</span>
             </div>
           </div>
 
@@ -276,7 +321,7 @@ export default function VicdanYoluHub({
               className={styles.rankShareBtn}
               onClick={() => handleShareStory()}
             >
-              <AppIcon name="photo" /> Story Kartı İndir
+              <AppIcon name="photo" /> Story Kartı
             </button>
             <a
               href={buildWhatsappHref()}
@@ -290,176 +335,253 @@ export default function VicdanYoluHub({
         </aside>
       </section>
 
-      {/* 2. 5 MİNİ OYUN */}
-      <section className={styles.sectionBlock}>
-        <div className={styles.sectionHead}>
-          <div>
-            <h3>Mini Oyunlar &amp; 1v1 Düello</h3>
-            <p>
-              Boykot havuzunda {BOYCOTT_GAME_POOL.length} doğrulanmış marka ve{" "}
-              {KNOWLEDGE_CARDS.length} bilgi kartı oyun motoruna bağlı.
-            </p>
-          </div>
-          <div className={styles.tierStrip} aria-label="Lig kademeleri">
-            {VICDAN_RANKS.map((rank, i) => (
-              <span
-                key={rank.name}
-                className={`${styles.tierChip} ${
-                  i === rankInfo.index
-                    ? styles.tierChipActive
-                    : i < rankInfo.index
-                      ? styles.tierChipReached
-                      : ""
-                }`}
-              >
-                {rank.name}
+      {/* 2. GÜNÜN 2 DAKİKALIK VİCDAN GÖREVİ */}
+      <section
+        className={`${styles.dailyChallenge} ${isDailyDone ? styles.dailyChallengeDone : ""}`}
+        aria-label="Günün Vicdan Görevi"
+      >
+        <div className={styles.dailyChallengeLeft}>
+          <span className={styles.dailyIcon}>
+            <AppIcon name={isDailyDone ? "circle-check" : dailyGame.icon} />
+          </span>
+          <div className={styles.dailyBody}>
+            <div className={styles.dailyKickerRow}>
+              <span className={styles.dailyKicker}>
+                {isDailyDone ? "GÜNÜN GÖREVİ TAMAMLANDI" : "GÜNÜN 2 DAKİKALIK VİCDAN GÖREVİ"}
               </span>
-            ))}
+              <span className={styles.dailyBonusPill}>
+                {isDailyDone ? "✓ Bonus alındı" : `+${DAILY_BONUS_XH} Bonus XH`}
+              </span>
+            </div>
+            <h3>{dailyGame.title}</h3>
+            <p>{dailyGame.desc}</p>
           </div>
         </div>
-
-        <div className={styles.gamesGrid}>
-          {MINI_GAMES.map((game) => {
-            const count = state.playedByGame[game.id] ?? 0;
-            return (
-              <button
-                key={game.id}
-                type="button"
-                className={styles.gameCard}
-                onClick={() => openGameModal(game)}
-              >
-                <div className={styles.gameTop}>
-                  <span className={styles.gameIcon}>
-                    <AppIcon name={game.icon} />
-                  </span>
-                  <span className={styles.gameRp}>+{game.rpReward} RP</span>
-                </div>
-                <h4>{game.title}</h4>
-                <p>{game.desc}</p>
-                <div className={styles.gameFoot}>
-                  <span className={styles.gameMeta}>
-                    {count > 0 ? `${count} kez oynandı` : game.duration}
-                  </span>
-                  <span className={styles.gameCta}>
-                    Oyna <AppIcon name="arrow-right" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          className={isDailyDone ? styles.dailyDoneBtn : styles.dailyPlayBtn}
+          onClick={() => openGameModal(dailyGame)}
+        >
+          <span>{isDailyDone ? "Tekrar Oyna" : "Hemen Başla"}</span>
+          <AppIcon name={isDailyDone ? "refresh" : "arrow-right"} />
+        </button>
       </section>
 
-      {/* 3. BİLGİ KARTI KOLEKSİYONU (MAZLUM COĞRAFYALAR VERİSİNDEN) */}
-      <section className={styles.sectionBlock}>
-        <div className={styles.sectionHead}>
-          <div>
-            <h3>Bilgi Kartı Koleksiyonu</h3>
-            <p>Oyunları tamamladıkça Mazlum Coğrafyalar’daki kaynaklı kartlar açılır.</p>
-          </div>
-          <div className={styles.filterRow}>
-            {(
-              [
-                { id: "all", label: "Tümü" },
-                { id: "filistin", label: "Filistin" },
-                { id: "dogu_turkistan", label: "Doğu Türkistan" },
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`${styles.filterPill} ${cardFilter === f.id ? styles.filterPillActive : ""}`}
-                onClick={() => setCardFilter(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* 3. 3 SEKMELİ İÇ GEZİNME (Dikey kaydırma duvarını kaldırır) */}
+      <div className={styles.innerTabs} role="tablist" aria-label="Vicdan Yolu bölümleri">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={hubTab === "games"}
+          className={`${styles.innerTabBtn} ${hubTab === "games" ? styles.innerTabBtnActive : ""}`}
+          onClick={() => setHubTab("games")}
+        >
+          <AppIcon name="device-gamepad-2" />
+          <span>Oyunlar</span>
+          <small>{MINI_GAMES.length}</small>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={hubTab === "cards"}
+          className={`${styles.innerTabBtn} ${hubTab === "cards" ? styles.innerTabBtnActive : ""}`}
+          onClick={() => setHubTab("cards")}
+        >
+          <AppIcon name="cards" />
+          <span>Kartlar</span>
+          <small>{state.unlockedCards.length}/{KNOWLEDGE_CARDS.length}</small>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={hubTab === "sources"}
+          className={`${styles.innerTabBtn} ${hubTab === "sources" ? styles.innerTabBtnActive : ""}`}
+          onClick={() => setHubTab("sources")}
+        >
+          <AppIcon name="broadcast" />
+          <span>Kanallar</span>
+          <small>{CURATED_SOURCES.length}</small>
+        </button>
+      </div>
 
-        <div className={styles.cardsGrid}>
-          {filteredCards.map((card) => {
-            const unlocked = state.unlockedCards.includes(card.id);
-            if (!unlocked) {
+      {/* SEKME A: 6 MİNİ OYUN */}
+      {hubTab === "games" && (
+        <section className={styles.sectionBlock} role="tabpanel" aria-label="Mini Oyunlar">
+          <div className={styles.sectionHead}>
+            <div>
+              <h3>Mini Oyunlar &amp; 1v1 Düello</h3>
+              <p>
+                {BOYCOTT_GAME_POOL.length} doğrulanmış marka ve {KNOWLEDGE_CARDS.length} kaynaklı bilgi kartı oyun motoruna bağlı.
+              </p>
+            </div>
+            <div className={styles.tierStrip} aria-label="Lig kademeleri">
+              {VICDAN_RANKS.map((rank, i) => (
+                <span
+                  key={rank.name}
+                  className={`${styles.tierChip} ${
+                    i === rankInfo.index
+                      ? styles.tierChipActive
+                      : i < rankInfo.index
+                        ? styles.tierChipReached
+                        : ""
+                  }`}
+                >
+                  {rank.name}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.gamesGrid}>
+            {MINI_GAMES.map((game) => {
+              const count = state.playedByGame[game.id] ?? 0;
+              const isTodayFeatured = game.id === dailyGame.id;
               return (
-                <article key={card.id} className={`${styles.infoCard} ${styles.infoCardLocked}`}>
-                  <div className={styles.infoTop}>
-                    <span className={styles.regionBadge}>{card.regionLabel}</span>
-                    <span className={styles.rarityBadge}>
-                      <AppIcon name="lock" /> {card.rarity}
+                <button
+                  key={game.id}
+                  type="button"
+                  className={`${styles.gameCard} ${isTodayFeatured ? styles.gameCardFeatured : ""}`}
+                  onClick={() => openGameModal(game)}
+                >
+                  <div className={styles.gameTop}>
+                    <span className={styles.gameIcon}>
+                      <AppIcon name={game.icon} />
+                    </span>
+                    <span className={styles.gameRp}>
+                      +{isTodayFeatured && !isDailyDone ? game.rpReward + DAILY_BONUS_XH : game.rpReward} XH
                     </span>
                   </div>
-                  <h4>Kilitli Bilgi Kartı</h4>
-                  <p>Bir mini oyun tamamladığında bu kaynaklı kart açılacak.</p>
+                  <h4>{game.title}</h4>
+                  <p>{game.desc}</p>
+                  <div className={styles.gameFoot}>
+                    <span className={styles.gameMeta}>
+                      {count > 0 ? `${count} kez` : game.duration}
+                    </span>
+                    <span className={styles.gameCta}>
+                      Oyna <AppIcon name="arrow-right" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* SEKME B: BİLGİ KARTI KOLEKSİYONU */}
+      {hubTab === "cards" && (
+        <section className={styles.sectionBlock} role="tabpanel" aria-label="Bilgi Kartı Koleksiyonu">
+          <div className={styles.sectionHead}>
+            <div>
+              <h3>Bilgi Kartı Koleksiyonu</h3>
+              <p>Oyunları tamamladıkça Mazlum Coğrafyalar’daki kaynaklı kartlar açılır.</p>
+            </div>
+            <div className={styles.filterRow}>
+              {(
+                [
+                  { id: "all", label: "Tümü" },
+                  { id: "filistin", label: "Filistin" },
+                  { id: "dogu_turkistan", label: "Doğu Türkistan" },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`${styles.filterPill} ${cardFilter === f.id ? styles.filterPillActive : ""}`}
+                  onClick={() => setCardFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.cardsGrid}>
+            {filteredCards.map((card) => {
+              const unlocked = state.unlockedCards.includes(card.id);
+              if (!unlocked) {
+                return (
+                  <article key={card.id} className={`${styles.infoCard} ${styles.infoCardLocked}`}>
+                    <div className={styles.infoTop}>
+                      <span className={styles.regionBadge}>{card.regionLabel}</span>
+                      <span className={styles.rarityBadge}>
+                        <AppIcon name="lock" /> {card.rarity}
+                      </span>
+                    </div>
+                    <h4>Kilitli Bilgi Kartı</h4>
+                    <p>Bir mini oyun tamamladığında bu kaynaklı kart açılacak.</p>
+                  </article>
+                );
+              }
+              return (
+                <article key={card.id} className={styles.infoCard}>
+                  <div className={styles.infoTop}>
+                    <span className={styles.regionBadge}>{card.regionLabel}</span>
+                    <span className={styles.rarityBadge}>{card.rarity}</span>
+                  </div>
+                  <h4>{card.title}</h4>
+                  <p>{card.summary}</p>
+                  <a
+                    href={card.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.sourceLink}
+                  >
+                    {card.sourceName} <AppIcon name="external-link" />
+                  </a>
                 </article>
               );
-            }
-            return (
-              <article key={card.id} className={styles.infoCard}>
-                <div className={styles.infoTop}>
-                  <span className={styles.regionBadge}>{card.regionLabel}</span>
-                  <span className={styles.rarityBadge}>{card.rarity}</span>
-                </div>
-                <h4>{card.title}</h4>
-                <p>{card.summary}</p>
-                <a
-                  href={card.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.sourceLink}
-                >
-                  {card.sourceName} <AppIcon name="external-link" />
-                </a>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. SEÇİLMİŞ BAĞIMSIZ KAYNAKLAR (FİLİSTİN & DOĞU TÜRKİSTAN) */}
-      <section className={styles.sectionBlock}>
-        <div className={styles.sectionHead}>
-          <div>
-            <h3>Seçilmiş Bağımsız Kaynaklar</h3>
-            <p>Filistin ve Doğu Türkistan üzerine görsel belge, boykot ve aktivist hesapları.</p>
+            })}
           </div>
-          <div className={styles.filterRow}>
-            {(["all", "YouTube", "Instagram", "Web Sitesi"] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className={`${styles.filterPill} ${sourceFilter === k ? styles.filterPillActive : ""}`}
-                onClick={() => setSourceFilter(k)}
+        </section>
+      )}
+
+      {/* SEKME C: SEÇİLMİŞ BAĞIMSIZ KAYNAKLAR */}
+      {hubTab === "sources" && (
+        <section className={styles.sectionBlock} role="tabpanel" aria-label="Seçilmiş Bağımsız Kanallar">
+          <div className={styles.sectionHead}>
+            <div>
+              <h3>Seçilmiş Bağımsız Kaynaklar</h3>
+              <p>Filistin ve Doğu Türkistan üzerine görsel belge, boykot ve aktivist hesapları.</p>
+            </div>
+            <div className={styles.filterRow}>
+              {(["all", "YouTube", "Instagram", "Web Sitesi"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`${styles.filterPill} ${sourceFilter === k ? styles.filterPillActive : ""}`}
+                  onClick={() => setSourceFilter(k)}
+                >
+                  {k === "all" ? "Tümü" : k}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.sourcesGrid}>
+            {filteredSources.map((src) => (
+              <a
+                key={src.id}
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.sourceCard}
               >
-                {k === "all" ? "Tümü" : k}
-              </button>
+                <div className={styles.sourceHead}>
+                  <span className={styles.kindChip}>
+                    <AppIcon name={sourceIcon(src.kind)} /> {src.kind}
+                  </span>
+                  <span className={styles.rarityBadge}>{src.region}</span>
+                </div>
+                <h4>{src.title}</h4>
+                <p>{src.note}</p>
+              </a>
             ))}
           </div>
-        </div>
+        </section>
+      )}
 
-        <div className={styles.sourcesGrid}>
-          {filteredSources.map((src) => (
-            <a
-              key={src.id}
-              href={src.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.sourceCard}
-            >
-              <div className={styles.sourceHead}>
-                <span className={styles.kindChip}>
-                  <AppIcon name={sourceIcon(src.kind)} /> {src.kind}
-                </span>
-                <span className={styles.rarityBadge}>{src.region}</span>
-              </div>
-              <h4>{src.title}</h4>
-              <p>{src.note}</p>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. ORTAK OYUN SAHNESİ MODALI (Portal ile her zaman üstte) */}
+      {/* 4. ORTAK OYUN SAHNESİ MODALI (Portal ile her zaman üstte) */}
       {activeGame &&
         typeof document !== "undefined" &&
         createPortal(
@@ -497,7 +619,7 @@ export default function VicdanYoluHub({
                 {lastResult ? (
                   <>
                     <span className={styles.resultBadge}>
-                      <AppIcon name="sparkles" /> +{lastResult.rpEarned} RP Kazanıldı
+                      <AppIcon name="sparkles" /> +{lastResult.rpEarned} XH Kazanıldı
                     </span>
                     <h4>Tebrikler!</h4>
                     <p>{lastResult.summary}</p>
