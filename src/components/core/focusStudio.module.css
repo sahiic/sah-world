@@ -102,9 +102,12 @@
   .intro h1 { font-size: 24px; }
   .intro p { font-size: 12px; }
   .presetsStack { width: 100%; max-width: 344px; }
-  .presets { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .presets { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; backdrop-filter: none; background: rgb(6 24 24 / 86%); }
   .presets button { min-width: 0; width: 100%; padding: 6px 8px; }
   .presets .prayerPresetBtn { grid-column: 1 / -1; }
+  .studio :global(.focus-view-tabs), .studio :global(.focus-view-nav) { backdrop-filter: none; background: rgb(8 32 32 / 86%); }
+  .studio :global(.focus-controls > button) { backdrop-filter: none !important; background: rgb(8 32 32 / 88%) !important; }
+  .studio :global(.focus-progress-ring) { filter: none !important; }
   .studio :global(.focus-dial) { width: 270px; height: 270px; }
   .studio :global(.focus-dial strong) { font-size: 64px; }
   .studio :global(.focus-controls) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }

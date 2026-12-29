@@ -421,6 +421,161 @@ export const HANGMAN_BANK: HangmanEntry[] = [
     fact: "Bir coğrafyanın isimleri ve hikâyeleri hatırlandığı sürece kültürel silinmeye karşı direnç canlı kalır.",
     cardId: "e-reeducation",
   },
+  // ═══ FAZ A EK KELİMELER (36 -> 50 KELİME) ═══
+  {
+    id: "w-tatriz",
+    word: "TATRİZ",
+    region: "filistin",
+    category: "Kültür & Sembol",
+    difficulty: "orta",
+    hint: "UNESCO Somut Olmayan Kültürel Miras listesine giren geleneksel Filistin nakış sanatı.",
+    extraHint: "Her Filistin köyünün kendine özgü geometrik deseni bulunur.",
+    fact: "Tatriz, 2021’de UNESCO tarafından tescil edilen ve kadınların kuşaktan kuşağa aktardığı nakış mirasıdır.",
+    cardId: "p-sumud",
+  },
+  {
+    id: "w-hanzala",
+    word: "HANZALA",
+    region: "filistin",
+    category: "Kültür & Sembol",
+    difficulty: "kolay",
+    hint: "Karikatürist Naci el-Ali’nin sırtı dönük çizdiği 10 yaşındaki çocuk karakter.",
+    extraHint: "Filistinli mülteci çocukların ve vicdanın simgesidir.",
+    fact: "Hanzala, Filistin özgür olana dek yüzünü dünyaya dönmeyecek olan 10 yaşındaki vicdan sembolüdür.",
+    cardId: "p-refugees",
+  },
+  {
+    id: "w-naksa",
+    word: "NAKSA",
+    region: "filistin",
+    category: "Tarih & Kavram",
+    difficulty: "orta",
+    hint: "1967 Haziran Savaşı ve ardından gelen ikinci büyük yerinden edilmenin Arapça adı.",
+    extraHint: "1948’e Nekbe, 1967’ye ise bu ad verilir.",
+    fact: "1967 Naksası ile Doğu Kudüs, Batı Şeria ve Gazze askeri işgal altına girmiştir.",
+    cardId: "p-occupation",
+  },
+  {
+    id: "w-burak",
+    word: "BURAK",
+    region: "filistin",
+    category: "Tarih & Kavram",
+    difficulty: "kolay",
+    hint: "Mescid-i Aksa’nın batı duvarına İslam tarihinde verilen kadim isim.",
+    extraHint: "İsra ve Miraç mucizesiyle ilişkilendirilir.",
+    fact: "Burak Duvarı, Mescid-i Aksa hareminin batı sınırını oluşturan tarihi duvar bölümüdür.",
+    cardId: "p-nakba",
+  },
+  {
+    id: "w-balfour",
+    word: "BALFOUR",
+    region: "filistin",
+    category: "Tarih & Kavram",
+    difficulty: "zor",
+    hint: "İngiltere’nin 1917’de yayımladığı ve Filistin’in kaderini değiştiren deklarasyonun adı.",
+    extraHint: "2 Kasım 1917 tarihli mektubu imzalayan dışişleri bakanının soyadı.",
+    fact: "1917 Balfour Deklarasyonu, Filistin topraklarında manda yönetiminin ve sonraki kırılmaların kapısını araladı.",
+    cardId: "p-nakba",
+  },
+  {
+    id: "w-hittin",
+    word: "HITTİN",
+    region: "filistin",
+    category: "Tarih & Kavram",
+    difficulty: "orta",
+    hint: "Selahaddin Eyyubi’nin 1187’de Kudüs’ün yolunu açan büyük zaferinin adı.",
+    extraHint: "Taberiye yakınlarında gerçekleşen tarihi muharebe.",
+    fact: "4 Temmuz 1187 Hıttin Zaferi’nin ardından Kudüs barış ve eman güvencesiyle teslim alınmıştır.",
+    cardId: "p-nakba",
+  },
+  {
+    id: "w-beytullahim",
+    word: "BEYTÜLLAHİM",
+    region: "filistin",
+    category: "Şehirler",
+    difficulty: "zor",
+    hint: "Kudüs’ün hemen güneyinde yer alan, zeytin ağacı oymacılığıyla tanınan şehir.",
+    extraHint: "Batı Şeria’da Kudüs’e yaklaşık 10 km mesafededir.",
+    fact: "Beytüllahim, tarihi taş mimarisi ve yüzyıllık el sanatları atölyeleriyle Filistin kültürünün önemli duraklarındandır.",
+    cardId: "p-occupation",
+  },
+  {
+    id: "w-iydgah",
+    word: "İYDGAH",
+    region: "dogu_turkistan",
+    category: "Kültür & Sembol",
+    difficulty: "orta",
+    hint: "1442’de inşa edilen ve Kaşgar’ın kalbinde yer alan tarihi bayram camii.",
+    extraHint: "Sarı-altın taç kapısı ve iki minaresiyle tanınır.",
+    fact: "Kaşgar İydgah Camii, asırlardır Doğu Türkistan’daki İslam mimarisi ve ilim geleneğinin simgesidir.",
+    cardId: "e-history",
+  },
+  {
+    id: "w-doppa",
+    word: "DOPPA",
+    region: "dogu_turkistan",
+    category: "Kültür & Sembol",
+    difficulty: "kolay",
+    hint: "Uygur kültüründe her şehrin kendine has nakışını taşıyan dört köşe geleneksel başlık.",
+    extraHint: "Badem desenli 'Badam ...' çeşidi çok yaygındır.",
+    fact: "Doppa, bayramlarda ve günlük yaşamda Uygur estetiğini ve şehir aidiyetini yaşatan semboldür.",
+    cardId: "e-suppression",
+  },
+  {
+    id: "w-etles",
+    word: "ETLES",
+    region: "dogu_turkistan",
+    category: "Kültür & Sembol",
+    difficulty: "orta",
+    hint: "Hotan ve Yarkent’te doğal boyalarla dokunan dalgalı desenli geleneksel Uygur ipeği.",
+    extraHint: "Atlas ipeği olarak da bilinir.",
+    fact: "Etles dokumacılığı, İpek Yolu boyunca Doğu Türkistan’ın en zarif el sanatlarından biri olmuştur.",
+    cardId: "e-suppression",
+  },
+  {
+    id: "w-mesrep",
+    word: "MEŞREP",
+    region: "dogu_turkistan",
+    category: "Kültür & Sembol",
+    difficulty: "orta",
+    hint: "Uygur toplumunda edebiyat, musiki ve komşuluk dayanışmasının yaşatıldığı geleneksel meclis.",
+    extraHint: "UNESCO Somut Olmayan Kültürel Miras listesinde yer alır.",
+    fact: "Meşrep meclisleri gençlere adab-ı muaşeret, sözlü edebiyat ve toplumsal dayanışma aktaran kültür okullarıdır.",
+    cardId: "e-documentation",
+  },
+  {
+    id: "w-kuca",
+    word: "KUÇA",
+    region: "dogu_turkistan",
+    category: "Şehirler",
+    difficulty: "orta",
+    hint: "Tarım Havzası’nın kuzeyinde İpek Yolu musiki ve sanat geleneğiyle tanınan şehir.",
+    extraHint: "Aksu’nun doğusunda, 4 harfli kadim vaha kenti.",
+    fact: "Kuça, İpek Yolu’nun kuzey güzergâhında yüzyıllar boyu kültür ve sanat alışverişinin merkezi olmuştur.",
+    cardId: "e-history",
+  },
+  {
+    id: "w-taklamakan",
+    word: "TAKLAMAKAN",
+    region: "dogu_turkistan",
+    category: "Şehirler",
+    difficulty: "zor",
+    hint: "Doğu Türkistan’ın güneyindeki Tarım Havzası’nın ortasında uzanan büyük çöl.",
+    extraHint: "Kaşgar, Hotan ve Turfan bu çölün etrafındaki vahalar üzerinde kuruludur.",
+    fact: "Taklamakan Çölü’nün çevresindeki vahalar, tarihî İpek Yolu kervanlarının vazgeçilmez durakları olmuştur.",
+    cardId: "e-history",
+  },
+  {
+    id: "w-refah",
+    word: "REFAH",
+    region: "filistin",
+    category: "Şehirler",
+    difficulty: "kolay",
+    hint: "Gazze Şeridi’nin güney ucunda yer alan ve dış dünyaya açılan sınır kapısının bulunduğu şehir.",
+    extraHint: "5 harfli, Mısır sınırına bitişik güney Gazze şehri.",
+    fact: "Refah, Gazze’nin güney sınırında yer alan ve insani yardım koridorları açısından hayati önem taşıyan şehirdir.",
+    cardId: "p-gaza",
+  },
 ];
 
 function shuffle<T>(list: T[]): T[] {
@@ -434,16 +589,21 @@ function shuffle<T>(list: T[]): T[] {
 
 /**
  * Seçilen bölge filtresine göre Kolay -> Orta -> Zor sırasıyla
- * tekrarsız 3 kelimelik seri üretir.
+ * tekrarsız 3 kelimelik seri üretir (`excludeIds` ile önceki turlardaki kelimeleri atlar).
  */
 export function pickHangmanSeries(
   filter: HangmanRegionFilter = "all",
   count = 3,
+  excludeIds: string[] = [],
 ): HangmanEntry[] {
-  const pool =
+  const basePool =
     filter === "all"
       ? HANGMAN_BANK
       : HANGMAN_BANK.filter((e) => e.region === filter || e.region === "ortak");
+
+  const excludeSet = new Set(excludeIds);
+  const freshPool = basePool.filter((e) => !excludeSet.has(e.id));
+  const pool = freshPool.length >= count ? freshPool : basePool;
 
   const easy = shuffle(pool.filter((e) => e.difficulty === "kolay"));
   const med = shuffle(pool.filter((e) => e.difficulty === "orta"));

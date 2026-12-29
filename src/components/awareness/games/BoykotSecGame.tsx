@@ -1,6 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import {
+  loadMasteryState,
+  recordBoycottOutcome,
+  saveMasteryState,
+} from "@/lib/adaptiveDeckEngine";
 import { BOYCOTT_GAME_POOL } from "@/lib/vicdanYolu";
 import { AppIcon } from "@/components/ui/AppIcon";
 import styles from "./Games.module.css";
@@ -12,6 +17,8 @@ export type MiniGameCompletePayload = {
 };
 
 type Round = {
+  brandId: string;
+  isReview: boolean;
   askBoycott: boolean;
   left: { name: string; sub: string; isBoycott: boolean };
   right: { name: string; sub: string; isBoycott: boolean };
@@ -19,17 +26,39 @@ type Round = {
   sourceUrl: string;
 };
 
-function buildRounds(): Round[] {
-  const pool = [...BOYCOTT_GAME_POOL];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, 5).map((item, idx) => {
+function buildAdaptiveBoycottRounds(): Round[] {
+  const mastery = loadMasteryState();
+  const missedSet = new Set(mastery.missedBoycottIds);
+  const recentSet = new Set(mastery.recentBoycottIds);
+
+  const shuffle = <T,>(arr: T[]): T[] => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  // Öncelik: 1) Daha önce yanlış bilinenler (en fazla 2), 2) Son turlarda görülmemiş taze markalar, 3) Kalan havuz
+  const missed = shuffle(BOYCOTT_GAME_POOL.filter((item) => missedSet.has(item.id))).slice(0, 2);
+  const missedIds = new Set(missed.map((m) => m.id));
+  const fresh = shuffle(
+    BOYCOTT_GAME_POOL.filter((item) => !missedIds.has(item.id) && !recentSet.has(item.id)),
+  );
+  const fallback = shuffle(
+    BOYCOTT_GAME_POOL.filter((item) => !missedIds.has(item.id) && recentSet.has(item.id)),
+  );
+
+  const selected = [...missed, ...fresh, ...fallback].slice(0, 5);
+
+  return selected.map((item, idx) => {
     const flip = Math.random() > 0.5;
     const boykotOpt = { name: item.brandName, sub: item.parentCompany, isBoycott: true };
     const altOpt = { name: item.alternative, sub: "Önerilen alternatif", isBoycott: false };
     return {
+      brandId: item.id,
+      isReview: missedSet.has(item.id),
       askBoycott: idx % 2 === 0,
       left: flip ? boykotOpt : altOpt,
       right: flip ? altOpt : boykotOpt,
@@ -44,7 +73,7 @@ export default function BoykotSecGame({
 }: {
   onComplete: (payload: MiniGameCompletePayload) => void;
 }) {
-  const rounds = useMemo(() => buildRounds(), []);
+  const rounds = useMemo(() => buildAdaptiveBoycottRounds(), []);
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<"left" | "right" | null>(null);
   const [score, setScore] = useState(0);
@@ -60,7 +89,9 @@ export default function BoykotSecGame({
   const handlePick = (side: "left" | "right") => {
     if (picked) return;
     setPicked(side);
-    if (isCorrectSide(side)) setScore((s) => s + 1);
+    const ok = isCorrectSide(side);
+    if (ok) setScore((s) => s + 1);
+    saveMasteryState(recordBoycottOutcome(loadMasteryState(), current.brandId, ok));
   };
 
   const handleNext = () => {
@@ -73,7 +104,7 @@ export default function BoykotSecGame({
     const rpEarned = 20 + finalScore * 5;
     onComplete({
       rpEarned,
-      summary: `5 turdan ${finalScore} doğru ile Boykot Dedektifi tamamlandı.`,
+      summary: `5 turdan ${finalScore} doğru ile Boykot Dedektifi tamamlandı (yanlışlar akıllı tekrara eklendi).`,
       preferredCardId: "p-gaza",
     });
   };
@@ -90,6 +121,7 @@ export default function BoykotSecGame({
       <div className={styles.hud}>
         <span>
           Tur {step + 1} / {rounds.length}
+          {current.isReview ? " · ↻ Pekiştirme" : ""}
         </span>
         <span className={styles.hudPill}>{score} Doğru</span>
       </div>

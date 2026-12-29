@@ -8,6 +8,9 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useJourneyStore } from "@/store/useJourneyStore";
 import { recordXpEvent } from "@/lib/xp";
 import { downloadVicdanStoryCard } from "@/lib/vicdanStoryCard";
+import { getMasterySummary, loadMasteryState } from "@/lib/adaptiveDeckEngine";
+import { ALL_COMBINED_QUESTIONS, getAtlasSummary, loadAtlasProgress } from "@/lib/vicdanAtlasData";
+import { MEMORY_PAIR_BANK } from "@/lib/vicdanMemoryData";
 import type { MiniGameCompletePayload } from "./games/BoykotSecGame";
 import {
   BOYCOTT_GAME_POOL,
@@ -27,7 +30,10 @@ import {
 } from "@/lib/vicdanYolu";
 import styles from "./VicdanYoluHub.module.css";
 
+const HafizaAtlasiGame = dynamic(() => import("./games/HafizaAtlasiGame"), { ssr: false });
+const HaritaDuellosuGame = dynamic(() => import("./games/HaritaDuellosuGame"), { ssr: false });
 const BilgiDuellosuGame = dynamic(() => import("./games/BilgiDuellosuGame"), { ssr: false });
+const KesifAntrenmaniGame = dynamic(() => import("./games/KesifAntrenmaniGame"), { ssr: false });
 const BoykotSecGame = dynamic(() => import("./games/BoykotSecGame"), { ssr: false });
 const HafizaGame = dynamic(() => import("./games/HafizaGame"), { ssr: false });
 const AdamAsmacaGame = dynamic(() => import("./games/AdamAsmacaGame"), { ssr: false });
@@ -64,6 +70,7 @@ export default function VicdanYoluHub({
   const addXP = useJourneyStore((s) => s.addXP);
 
   const [state, setState] = useState<VicdanYoluState>(defaultVicdanState);
+  const [masteryTick, setMasteryTick] = useState(0);
   const [hubTab, setHubTab] = useState<HubTab>("games");
   const [dailyDoneDate, setDailyDoneDate] = useState<string | null>(null);
   const [cardFilter, setCardFilter] = useState<CardFilter>("all");
@@ -113,6 +120,17 @@ export default function VicdanYoluHub({
 
   const effectiveXh = Math.max(storeXp, state.rp);
   const rankInfo = useMemo(() => getVicdanRankInfo(effectiveXh), [effectiveXh]);
+  const questionMastery = useMemo(() => {
+    void masteryTick;
+    return getMasterySummary(
+      ALL_COMBINED_QUESTIONS.map((q) => q.id),
+      loadMasteryState(),
+    );
+  }, [masteryTick]);
+  const atlasSummary = useMemo(() => {
+    void masteryTick;
+    return getAtlasSummary(loadAtlasProgress());
+  }, [masteryTick]);
 
   const filteredCards = useMemo(
     () =>
@@ -232,6 +250,7 @@ export default function VicdanYoluHub({
   const closeGameModal = () => {
     setActiveGame(null);
     setLastResult(null);
+    setMasteryTick((t) => t + 1);
   };
 
   const sourceIcon = (kind: CuratedSource["kind"]) => {
@@ -262,18 +281,45 @@ export default function VicdanYoluHub({
     return `https://wa.me/?text=${encodeURIComponent(`${line}\n${url}`)}`;
   };
 
+  const atlasGame = useMemo(
+    () => MINI_GAMES.find((g) => g.id === "atlas") ?? MINI_GAMES[0],
+    [],
+  );
+  const mapDuelGame = useMemo(
+    () => MINI_GAMES.find((g) => g.id === "harita-duello") ?? MINI_GAMES[1] ?? MINI_GAMES[0],
+    [],
+  );
+
   return (
     <div className={styles.hub}>
       {/* 1. KOMPAKT HERO & BİLİNÇ KADEMESİ */}
       <section className={styles.heroBanner}>
         <div className={styles.heroCopy}>
           <span className={styles.eyebrow}>
-            <AppIcon name="plant" /> VİCDAN YOLU · BİLİNÇ STÜDYOSU
+            <AppIcon name="map-2" /> VİCDAN YOLU · BİL &amp; İHYA ET
           </span>
-          <h2 className={styles.heroTitle}>Oynayarak Öğren, Hafızayı Taze Tut</h2>
+          <h2 className={styles.heroTitle}>Gölgedeki Şehirleri Bilgiyle Aydınlat</h2>
           <p className={styles.heroDesc}>
-            Kaynaklı bilgileri, boykot bilincini ve bağımsız kanalları 2 dakikalık mini oyunlarla pekiştir; her adım XH olarak Fidanına işlenir.
+            150 kaynaklı soru, 4 etkileşim formatı ve 25 şehirlik Keşif Sisi haritasıyla Filistin, Doğu Türkistan, Bosna, Arakan ve Sudan hafızasını tekrarsız keşfet.
           </p>
+          <div className={styles.heroCtaRow}>
+            <button
+              type="button"
+              className={styles.heroPrimaryCta}
+              onClick={() => openGameModal(atlasGame)}
+            >
+              <AppIcon name="map-2" />
+              <span>Hafıza Atlasını Aç ({atlasSummary.illuminated}/{atlasSummary.total})</span>
+            </button>
+            <button
+              type="button"
+              className={styles.heroSecondaryCta}
+              onClick={() => openGameModal(mapDuelGame)}
+            >
+              <AppIcon name="swords" />
+              <span>1v1 Harita Düellosu</span>
+            </button>
+          </div>
         </div>
 
         <aside className={styles.rankCard} aria-label="Vicdan Yolu ilerleme özeti">
@@ -335,7 +381,59 @@ export default function VicdanYoluHub({
         </aside>
       </section>
 
-      {/* 2. GÜNÜN 2 DAKİKALIK VİCDAN GÖREVİ */}
+      {/* 2. VİTRİN: BİL & İHYA ET HARİTA ATLASI + 1v1 HARİTA DÜELLOSU */}
+      <section className={styles.flagshipGrid} aria-label="Öne Çıkan Harita Deneyimleri">
+        <button
+          type="button"
+          className={`${styles.flagshipCard} ${styles.flagshipAtlas}`}
+          onClick={() => openGameModal(atlasGame)}
+        >
+          <div className={styles.flagshipTop}>
+            <span className={styles.flagshipBadge}>
+              <AppIcon name="map-2" /> KEŞİF SİSİ · 25 ŞEHİR
+            </span>
+            <span className={styles.flagshipRp}>+85 XH</span>
+          </div>
+          <h3>Hafıza Atlası (Bil &amp; İhya Et)</h3>
+          <p>
+            Filistin (10), Doğu Türkistan (8) ve Bosna · Arakan · Sudan (7) haritalarında 3 adımlı şehir görevleriyle mühürleri aç.
+          </p>
+          <div className={styles.flagshipBarWrap}>
+            <div className={styles.flagshipBarTrack}>
+              <div
+                className={styles.flagshipBarFill}
+                style={{ width: `${Math.max(4, atlasSummary.pct)}%` }}
+              />
+            </div>
+            <span>
+              {atlasSummary.illuminated}/{atlasSummary.total} Şehir Aydınlandı · Haritayı Aç →
+            </span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.flagshipCard} ${styles.flagshipDuel}`}
+          onClick={() => openGameModal(mapDuelGame)}
+        >
+          <div className={styles.flagshipTop}>
+            <span className={styles.flagshipBadgeGold}>
+              <AppIcon name="swords" /> BİL &amp; FETHET RUHU · 1v1
+            </span>
+            <span className={styles.flagshipRpGold}>+85 XH</span>
+          </div>
+          <h3>1v1 Harita Düellosu</h3>
+          <p>
+            9 şehirlik ortak haritada Açılış Tahmini, Sınır Çatışmaları (Yaklaşık Tahmin Tie-Breaker) ve ♛ Kudüs Merkez Kale Finali!
+          </p>
+          <div className={styles.flagshipMetaRow}>
+            <span>⚡ Anlık Rakip &amp; 4 Haneli Oda</span>
+            <strong>Düelloya Başla →</strong>
+          </div>
+        </button>
+      </section>
+
+      {/* 2B. KOMPAKT GÜNÜN VİCDAN GÖREVİ */}
       <section
         className={`${styles.dailyChallenge} ${isDailyDone ? styles.dailyChallengeDone : ""}`}
         aria-label="Günün Vicdan Görevi"
@@ -409,9 +507,10 @@ export default function VicdanYoluHub({
         <section className={styles.sectionBlock} role="tabpanel" aria-label="Mini Oyunlar">
           <div className={styles.sectionHead}>
             <div>
-              <h3>Mini Oyunlar &amp; 1v1 Düello</h3>
+              <h3>Hafıza Atlası, Düellolar &amp; Mini Oyunlar</h3>
               <p>
-                {BOYCOTT_GAME_POOL.length} doğrulanmış marka ve {KNOWLEDGE_CARDS.length} kaynaklı bilgi kartı oyun motoruna bağlı.
+                {ALL_COMBINED_QUESTIONS.length} kaynaklı soru ({questionMastery.discovered}/{questionMastery.total} keşfedildi
+                {questionMastery.dueReview > 0 ? ` · ${questionMastery.dueReview} pekiştirme` : ""}) · {atlasSummary.illuminated}/{atlasSummary.total} şehir aydınlandı · {MEMORY_PAIR_BANK.length} hafıza çifti · {BOYCOTT_GAME_POOL.length} boykot markası.
               </p>
             </div>
             <div className={styles.tierStrip} aria-label="Lig kademeleri">
@@ -686,12 +785,34 @@ export default function VicdanYoluHub({
                   </>
                 ) : (
                   <>
+                    {activeGame.id === "atlas" && (
+                      <HafizaAtlasiGame
+                        key={gameRunKey}
+                        userId={user?.id}
+                        onComplete={(p) => void completeMiniGame(activeGame, p)}
+                      />
+                    )}
+                    {activeGame.id === "harita-duello" && (
+                      <HaritaDuellosuGame
+                        key={gameRunKey}
+                        playerName={profileName}
+                        rankLabel={rankInfo.fullName}
+                        userId={user?.id}
+                        onComplete={(p) => void completeMiniGame(activeGame, p)}
+                      />
+                    )}
                     {activeGame.id === "duello" && (
                       <BilgiDuellosuGame
                         key={gameRunKey}
                         playerName={profileName}
                         rankLabel={rankInfo.fullName}
                         userId={user?.id}
+                        onComplete={(p) => void completeMiniGame(activeGame, p)}
+                      />
+                    )}
+                    {activeGame.id === "kesif" && (
+                      <KesifAntrenmaniGame
+                        key={gameRunKey}
                         onComplete={(p) => void completeMiniGame(activeGame, p)}
                       />
                     )}

@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppIcon } from "@/components/ui/AppIcon";
 import {
+  loadMasteryState,
+  recordRecentIds,
+  saveMasteryState,
+} from "@/lib/adaptiveDeckEngine";
+import {
   pickHangmanSeries,
   type HangmanEntry,
   type HangmanRegionFilter,
@@ -45,7 +50,7 @@ export default function AdamAsmacaGame({
 }) {
   const [regionFilter, setRegionFilter] = useState<HangmanRegionFilter>("all");
   const [series, setSeries] = useState<HangmanEntry[]>(() =>
-    pickHangmanSeries("all", SERIES_LENGTH),
+    pickHangmanSeries("all", SERIES_LENGTH, loadMasteryState().recentHangmanIds),
   );
   const [step, setStep] = useState(0);
   const [guessed, setGuessed] = useState<string[]>([]);
@@ -87,7 +92,12 @@ export default function AdamAsmacaGame({
   useEffect(() => {
     if (!roundEnded || stepSettled) return;
     setStepSettled(true);
-    if (isWon) {
+    if (isWon && entry) {
+      const m = loadMasteryState();
+      saveMasteryState({
+        ...m,
+        recentHangmanIds: recordRecentIds(m.recentHangmanIds, [entry.id], 25),
+      });
       const perfectBonus = wrongCount === 0 && !revealedUsed ? 15 : 0;
       const base = 18 + (wrongCount <= 2 ? 5 : 0) + perfectBonus - (revealedUsed ? 5 : 0);
       setSolvedCount((c) => c + 1);
@@ -96,7 +106,7 @@ export default function AdamAsmacaGame({
     } else {
       setAccumulatedRp((rp) => rp + 5);
     }
-  }, [isWon, revealedUsed, roundEnded, stepSettled, wrongCount]);
+  }, [entry, isWon, revealedUsed, roundEnded, stepSettled, wrongCount]);
 
   const handleRevealLetter = () => {
     if (revealedUsed || roundEnded) return;
@@ -109,7 +119,7 @@ export default function AdamAsmacaGame({
 
   const changeRegion = (next: HangmanRegionFilter) => {
     setRegionFilter(next);
-    setSeries(pickHangmanSeries(next, SERIES_LENGTH));
+    setSeries(pickHangmanSeries(next, SERIES_LENGTH, loadMasteryState().recentHangmanIds));
     setStep(0);
     setGuessed([]);
     setShowExtraHint(false);

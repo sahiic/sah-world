@@ -645,6 +645,51 @@ export interface Database {
         alias_seed: string;
       }>;
       quran_teacher_reviews: RowTable<QuranTeacherReviewRow>;
+      vicdan_duel_ghosts: RowTable<{
+        id: string;
+        user_id: string | null;
+        display_name: string;
+        rank_label: string;
+        accuracy: number;
+        avg_response_ms: number;
+        total_score: number;
+        created_at: string;
+      }>;
+      awareness_questions_v2: RowTable<{
+        id: string;
+        geography: string;
+        territory_id: string;
+        topic: string;
+        kind: "mcq" | "estimate" | "chronology" | "fact_check";
+        difficulty: number;
+        prompt: string;
+        payload: Json;
+        explanation: string;
+        source_name: string;
+        source_url: string;
+        is_active: boolean;
+        version: number;
+        created_at: string;
+      }>;
+      user_question_mastery: RowTable<{
+        user_id: string;
+        question_id: string;
+        seen_count: number;
+        correct_count: number;
+        wrong_count: number;
+        box: number;
+        last_seen_at: string;
+        next_review_at: string;
+        updated_at: string;
+      }>;
+      user_territory_progress: RowTable<{
+        user_id: string;
+        territory_id: string;
+        geography: string;
+        stars: number;
+        illuminated_at: string | null;
+        updated_at: string;
+      }>;
     };
     Views: {
       public_profile_summary: {
@@ -980,6 +1025,14 @@ export interface Database {
       delete_my_account: {
         Args: { confirmation_text: string };
         Returns: boolean;
+      };
+      get_group_atlas_progress: {
+        Args: { target_group_id: string };
+        Returns: Array<{
+          illuminated_territories: number;
+          total_stars: number;
+          contributing_members: number;
+        }>;
       };
     };
     Enums: Record<string, never>;

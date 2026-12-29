@@ -49,7 +49,7 @@ export default function FocusTimerFloatingWidget() {
 
   useEffect(() => {
     if (!timer.isActive || timer.isPaused) return
-    const interval = window.setInterval(() => setNow(Date.now()), 250)
+    const interval = window.setInterval(() => setNow(Date.now()), 500)
     return () => window.clearInterval(interval)
   }, [timer.isActive, timer.isPaused])
 

@@ -824,6 +824,72 @@
   vertical-align: middle;
 }
 
+/* 🗺️ Çember Ortak Hafıza Atlası */
+.atlasStrip {
+  padding: 13px 20px;
+  background: linear-gradient(135deg, #f6fbf8 0%, #eef7f2 100%);
+  border-bottom: 1px solid rgba(0, 105, 80, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.atlasStripHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.atlasEmblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(197, 160, 89, 0.2);
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.atlasStripBtn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 105, 80, 0.28);
+  background: #ffffff;
+  color: #005440;
+  font-size: 12.5px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.atlasStripBtn:hover {
+  background: #e6f5ee;
+}
+
+.atlasProgressTrack {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(0, 105, 80, 0.12);
+  overflow: hidden;
+}
+
+.atlasProgressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #059669, #d97706);
+  transition: width 280ms ease;
+}
+
 /* Dark Mode */
 :global([data-theme="dark"]) .title,
 :global([data-theme="dark"]) .emptyHero h2,
@@ -947,6 +1013,21 @@
 :global([data-theme="dark"]) .librarySeatPill small,
 :global([data-theme="dark"]) .focusBadge {
   color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .atlasStrip {
+  background: linear-gradient(135deg, #0f2620 0%, #132c24 100%);
+  border-bottom-color: rgba(110, 231, 183, 0.16);
+}
+
+:global([data-theme="dark"]) .atlasStripBtn {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(110, 231, 183, 0.3);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .atlasProgressTrack {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 @media (max-width: 860px) {

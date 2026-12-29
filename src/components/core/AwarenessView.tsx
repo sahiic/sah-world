@@ -53,7 +53,7 @@ export default function AwarenessView({
   const xp = useJourneyStore((state) => state.xp);
 
   const [geography, setGeography] = useState<Geography>("filistin");
-  const [panel, setPanel] = useState<Panel>("story");
+  const [panel, setPanel] = useState<Panel>("games");
   const [chapterIndex, setChapterIndex] = useState(0);
   const [extraDrawer, setExtraDrawer] = useState<ExtraDrawer>(null);
   const [content, setContent] = useState(AWARENESS_CONTENT_FALLBACK);
@@ -344,8 +344,8 @@ export default function AwarenessView({
   };
 
   const tabs = [
+    { id: "games", label: "Bil & İhya Et", icon: "map-2" },
     { id: "story", label: "Öğren", icon: "book" },
-    { id: "games", label: "Vicdan Yolu", icon: "device-gamepad-2" },
     { id: "actions", label: "Harekete Geç", icon: "heart-handshake" },
   ] as const;
 

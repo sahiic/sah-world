@@ -1,0 +1,620 @@
+/* ==========================================================================
+   HAFIZA ATLASI (Bil & İhya Et) + 1v1 HARİTA DÜELLOSU — Hafif 60fps SVG UI
+   ========================================================================== */
+
+.atlasWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.atlasHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.atlasTabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.atlasTabBtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.atlasTabBtnActive {
+  background: #0d3a2f;
+  border-color: #0d3a2f;
+  color: #ffffff;
+}
+
+.atlasProgressPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.atlasSubtitle {
+  margin: 0;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.45;
+}
+
+/* ═══ İNTERAKTİF SVG HARİTA KARTI ═══ */
+.mapStage {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  background: radial-gradient(circle at 30% 20%, #f4fbf7 0%, #e7f3ec 65%, #dcebe3 100%);
+  padding: 10px;
+  overflow: hidden;
+}
+
+.mapSvg {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  display: block;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.landSilhouette {
+  fill: rgba(13, 58, 47, 0.065);
+  stroke: rgba(13, 58, 47, 0.18);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.routeLine {
+  stroke: rgba(15, 23, 42, 0.16);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+.routeLineLit {
+  stroke: #10b981;
+  stroke-width: 2.6;
+  stroke-dasharray: none;
+}
+
+.routeLineDuel {
+  stroke: rgba(15, 23, 42, 0.22);
+  stroke-width: 2;
+  fill: none;
+}
+
+.nodeGroup {
+  cursor: pointer;
+}
+
+.nodePulse {
+  fill: none;
+  stroke: #d97706;
+  stroke-width: 2;
+  opacity: 0.7;
+  animation: atlasPulse 2.1s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes atlasPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+.nodeCircleLocked {
+  fill: #cbd5e1;
+  stroke: #94a3b8;
+  stroke-width: 2;
+}
+
+.nodeCircleUnlocked {
+  fill: #fffbeb;
+  stroke: #d97706;
+  stroke-width: 2.6;
+}
+
+.nodeCircleLit {
+  fill: #059669;
+  stroke: #f3d999;
+  stroke-width: 3;
+}
+
+.nodeCircleSelected {
+  stroke: #0f172a;
+  stroke-width: 3.4;
+}
+
+/* Harita Düellosu Sahiplik Renkleri */
+.nodeOwnerNone {
+  fill: #f8fafc;
+  stroke: #64748b;
+  stroke-width: 2.2;
+}
+
+.nodeOwnerMe {
+  fill: #059669;
+  stroke: #f3d999;
+  stroke-width: 3;
+}
+
+.nodeOwnerOpp {
+  fill: #d97706;
+  stroke: #fef3c7;
+  stroke-width: 3;
+}
+
+.nodeOwnerCitadel {
+  stroke-dasharray: 3 2;
+}
+
+.nodeLabel {
+  font-size: 11px;
+  font-weight: 800;
+  fill: #0f172a;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.nodeLabelLocked {
+  fill: #64748b;
+  font-weight: 600;
+}
+
+.nodeStarsText {
+  font-size: 9.5px;
+  font-weight: 800;
+  fill: #b45309;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.nodeGlyph {
+  fill: #334155;
+  pointer-events: none;
+}
+
+.nodeGlyphLight {
+  fill: #ffffff;
+  pointer-events: none;
+}
+
+.nodeGlyphUnlocked {
+  fill: #92400e;
+  pointer-events: none;
+}
+
+.questionCardBox {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.mapLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.12);
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ═══ ŞEHİR DETAY & MÜHÜR PANELİ ═══ */
+.cityCard {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cityCardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cityName {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.citySub {
+  font-size: 12.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.citadelBadge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.18);
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  color: #92400e;
+}
+
+.starRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+  color: #d97706;
+  font-weight: 800;
+}
+
+.sealBox {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(197, 160, 89, 0.12));
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.sealTitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: #065f46;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.sealFact {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.sealLink {
+  font-size: 12px;
+  font-weight: 700;
+  color: #047857;
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fogNotice {
+  background: rgba(100, 116, 139, 0.08);
+  border: 1px dashed rgba(100, 116, 139, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.neighborPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.neighborBtn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cityActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primaryActionBtn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 0;
+  background: #059669;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  flex: 1 1 180px;
+}
+
+.primaryActionBtn:hover {
+  background: #047857;
+}
+
+.secondaryActionBtn {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* ═══ HARİTA DÜELLOSU SKOR & FAZ ŞERİDİ ═══ */
+.duelScoreBar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  background: #0d2b24;
+  color: #f8faf9;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(197, 160, 89, 0.4);
+}
+
+.duelSide {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.duelSideRight {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.duelSideName {
+  font-size: 12px;
+  font-weight: 700;
+  color: #a7f3d0;
+}
+
+.duelSideRight .duelSideName {
+  color: #fde68a;
+}
+
+.duelSidePts {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.duelSideCities {
+  font-size: 11px;
+  color: rgba(248, 250, 249, 0.78);
+}
+
+.duelPhasePill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(197, 160, 89, 0.2);
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  color: #f3d999;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.clashBanner {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* ═══ DARK MODE ═══ */
+:global([data-theme="dark"]) .atlasTabBtn {
+  background: #142b24;
+  border-color: rgba(110, 231, 183, 0.22);
+  color: #cbe3d9;
+}
+
+:global([data-theme="dark"]) .atlasTabBtnActive {
+  background: #10b981;
+  border-color: #10b981;
+  color: #05261e;
+}
+
+:global([data-theme="dark"]) .atlasProgressPill {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .atlasSubtitle,
+:global([data-theme="dark"]) .mapLegend,
+:global([data-theme="dark"]) .citySub,
+:global([data-theme="dark"]) .fogNotice {
+  color: #b4cec3;
+}
+
+:global([data-theme="dark"]) .mapStage {
+  background: radial-gradient(circle at 30% 20%, #102a23 0%, #0b1f1a 70%, #081713 100%);
+  border-color: rgba(110, 231, 183, 0.22);
+}
+
+:global([data-theme="dark"]) .landSilhouette {
+  fill: rgba(110, 231, 183, 0.08);
+  stroke: rgba(110, 231, 183, 0.22);
+}
+
+:global([data-theme="dark"]) .routeLine {
+  stroke: rgba(226, 232, 240, 0.2);
+}
+
+:global([data-theme="dark"]) .routeLineDuel {
+  stroke: rgba(226, 232, 240, 0.24);
+}
+
+:global([data-theme="dark"]) .nodeCircleLocked {
+  fill: #243b35;
+  stroke: #4d6b62;
+}
+
+:global([data-theme="dark"]) .nodeCircleUnlocked {
+  fill: #2b2615;
+  stroke: #fbbf24;
+}
+
+:global([data-theme="dark"]) .nodeCircleSelected {
+  stroke: #ffffff;
+}
+
+:global([data-theme="dark"]) .nodeOwnerNone {
+  fill: #1b342d;
+  stroke: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .nodeLabel {
+  fill: #f1f5f9;
+}
+
+:global([data-theme="dark"]) .nodeLabelLocked {
+  fill: #8da59c;
+}
+
+:global([data-theme="dark"]) .nodeStarsText {
+  fill: #fbbf24;
+}
+
+:global([data-theme="dark"]) .nodeGlyph {
+  fill: #e2f2ec;
+}
+
+:global([data-theme="dark"]) .nodeGlyphUnlocked {
+  fill: #fde68a;
+}
+
+:global([data-theme="dark"]) .questionCardBox {
+  background: #122822;
+  border-color: rgba(110, 231, 183, 0.18);
+}
+
+:global([data-theme="dark"]) .cityCard {
+  background: #122822;
+  border-color: rgba(110, 231, 183, 0.18);
+}
+
+:global([data-theme="dark"]) .cityName {
+  color: #f4faf7;
+}
+
+:global([data-theme="dark"]) .citadelBadge {
+  color: #fde68a;
+}
+
+:global([data-theme="dark"]) .sealTitle {
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .sealFact {
+  color: #e2f2ec;
+}
+
+:global([data-theme="dark"]) .sealLink {
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .neighborBtn {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .secondaryActionBtn {
+  background: #16322a;
+  border-color: rgba(110, 231, 183, 0.25);
+  color: #e6f4ee;
+}
+
+:global([data-theme="dark"]) .clashBanner {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fde68a;
+}
+
+@media (max-width: 560px) {
+  .mapStage {
+    padding: 6px;
+  }
+  .cityCard {
+    padding: 12px;
+  }
+  .duelSidePts {
+    font-size: 15px;
+  }
+}

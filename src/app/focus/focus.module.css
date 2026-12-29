@@ -1079,6 +1079,12 @@
 .miniConfirm button { display:inline-flex; padding:0 10px; margin:0 6px 0 0; }
 .miniTimer :where(button,a):focus-visible { outline:2px solid var(--palette-mint-200); outline-offset:3px; }
 @media(max-width:700px) {
+ .focusPage .topbar,
+ .focusPage .panelCard,
+ .focusPage .modalHeader,
+ .focusPage .modalBackdrop,
+ .focusPage .timelineBackdrop,
+ .focusPage .timelinePanel { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
  .focusPage .focusLayout { padding:10px 16px 28px; }
  .focusPage .topbar { padding:12px; gap:6px; min-height:72px; }
  .focusPage .topActions { gap:4px; }

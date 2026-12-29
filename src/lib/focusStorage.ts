@@ -1,13 +1,53 @@
-// Keep the latest in-memory snapshot if disk storage is denied/full. Otherwise
-// the runtime's cross-tab read could restore an older clock over an unsaved one.
+// Keep the latest in-memory snapshot if disk storage is denied/full, and coalesce
+// rapid 1-second timer tick writes on mobile to avoid flash/GC thrashing while
+// guaranteeing immediate flush on pause/complete/tab-hide.
 let pending: { key: string; value: string } | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let lastWriteAt = 0;
+let lastWrittenValue = "";
 let warning = "";
 const listeners = new Set<() => void>();
+const WRITE_THROTTLE_MS = 4000;
+
 function report(value: string) {
   if (warning === value) return;
   warning = value;
   listeners.forEach((listener) => listener());
 }
+
+function flushNow() {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  if (!pending) return;
+  const item = pending;
+  try {
+    if (item.value !== lastWrittenValue) {
+      localStorage.setItem(item.key, item.value);
+      lastWrittenValue = item.value;
+      lastWriteAt = Date.now();
+    }
+    pending = null;
+    report("");
+  } catch {
+    report(
+      "Değişiklikler bu sekmede tutuluyor, cihazına kaydedilemiyor. Depolama alanını veya tarayıcı iznini kontrol et; sayfayı kapatma.",
+    );
+  }
+}
+
+let lifecycleBound = false;
+function bindLifecycleFlush() {
+  if (lifecycleBound || typeof window === "undefined") return;
+  lifecycleBound = true;
+  const flushOnHide = () => {
+    if (document.visibilityState === "hidden") flushNow();
+  };
+  document.addEventListener("visibilitychange", flushOnHide);
+  window.addEventListener("pagehide", flushNow);
+}
+
 export const focusStorageStatus = {
   subscribe: (listener: () => void) => {
     listeners.add(listener);
@@ -17,6 +57,7 @@ export const focusStorageStatus = {
   },
   snapshot: () => warning,
 };
+
 export const focusStorage = {
   getItem(key: string) {
     if (pending?.key === key) return pending.value;
@@ -30,21 +71,35 @@ export const focusStorage = {
     }
   },
   setItem(key: string, value: string) {
-    try {
-      localStorage.setItem(key, value);
-      pending = null;
-      report("");
-    } catch {
-      pending = { key, value };
-      report(
-        "Değişiklikler bu sekmede tutuluyor, cihazına kaydedilemiyor. Depolama alanını veya tarayıcı iznini kontrol et; sayfayı kapatma.",
-      );
+    if (value === lastWrittenValue && !pending) return;
+    bindLifecycleFlush();
+    pending = { key, value };
+
+    const now = Date.now();
+    const isRoutineTick =
+      lastWrittenValue.length > 0 &&
+      Math.abs(value.length - lastWrittenValue.length) <= 4 &&
+      value.includes('"isRunning":true') &&
+      lastWrittenValue.includes('"isRunning":true');
+
+    if (!isRoutineTick || now - lastWriteAt >= WRITE_THROTTLE_MS) {
+      flushNow();
+      return;
+    }
+
+    if (!flushTimer) {
+      flushTimer = setTimeout(flushNow, WRITE_THROTTLE_MS - (now - lastWriteAt));
     }
   },
   removeItem(key: string) {
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
     try {
       localStorage.removeItem(key);
       pending = null;
+      lastWrittenValue = "";
       report("");
     } catch {
       report("Cihazdaki odak kaydı kaldırılamadı.");

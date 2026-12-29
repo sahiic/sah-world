@@ -54,10 +54,14 @@ export function finalizeFocusSession(naturalCompletion: boolean): FocusSession |
   timer.complete(session)
 
   if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-    new Notification('SAHİ · Odak oturumu tamamlandı', {
-      body: `${session.taskLabel} · ${formatFocusDuration(actualDurationSeconds)}`,
-      icon: '/favicon.ico',
-    })
+    try {
+      new Notification('SAHİ · Odak oturumu tamamlandı', {
+        body: `${session.taskLabel} · ${formatFocusDuration(actualDurationSeconds)}`,
+        icon: '/favicon.ico',
+      })
+    } catch {
+      // Android Chrome/PWA does not permit direct Notification constructor calls.
+    }
   }
 
   window.setTimeout(() => { finishing = false }, 300)

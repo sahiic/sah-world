@@ -21,6 +21,8 @@ import {
   type QuietLibrarySeat,
 } from "@/lib/communityHub";
 import { useFocusStore } from "@/stores/focusStore";
+import { ATLAS_TERRITORIES, getAtlasSummary, loadAtlasProgress } from "@/lib/vicdanAtlasData";
+import { fetchGroupAtlasProgress, type GroupAtlasProgress } from "@/lib/vicdanSync";
 import type { ChatMessageRow, GroupRow } from "@/types/database";
 import { AppIcon } from "@/components/ui/AppIcon";
 import styles from "./CommunityHub.module.css";
@@ -141,6 +143,7 @@ export default function CommunityView({
   const [messages, setMessages] = useState<ChatMessageRow[]>([]);
   const [onlineIds, setOnlineIds] = useState<Set<string>>(new Set());
   const [quietSeats, setQuietSeats] = useState<QuietLibrarySeat[]>([]);
+  const [groupAtlas, setGroupAtlas] = useState<GroupAtlasProgress | null>(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [hasOlder, setHasOlder] = useState(false);
   const [mode, setMode] = useState<"members" | "chat">("members");
@@ -247,10 +250,35 @@ export default function CommunityView({
   }, [loadGroups]);
 
   useEffect(() => {
-    if (!active?.id || isDevGuest) return;
-    const timer = window.setTimeout(() => void loadGroupData(active.id), 0);
+    if (!active?.id) return;
+    if (isDevGuest) {
+      const local = getAtlasSummary(loadAtlasProgress());
+      const timer = window.setTimeout(() => {
+        setGroupAtlas({
+          illuminatedTerritories: Math.max(local.illuminated, 4),
+          totalStars: Math.max(local.totalStars, 9),
+          contributors: Math.max(roster.length, 3),
+        });
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(() => {
+      void loadGroupData(active.id);
+      void fetchGroupAtlasProgress(active.id).then((res) => {
+        if (res && res.illuminatedTerritories > 0) {
+          setGroupAtlas(res);
+        } else {
+          const local = getAtlasSummary(loadAtlasProgress());
+          setGroupAtlas({
+            illuminatedTerritories: local.illuminated,
+            totalStars: local.totalStars,
+            contributors: local.illuminated > 0 ? 1 : 0,
+          });
+        }
+      });
+    }, 0);
     return () => window.clearTimeout(timer);
-  }, [active?.id, isDevGuest, loadGroupData]);
+  }, [active?.id, isDevGuest, loadGroupData, roster.length]);
 
   // Realtime group chat + Live Presence (shared presence room per group)
   useEffect(() => {
@@ -858,6 +886,62 @@ export default function CommunityView({
                   </div>
                 )}
               </section>
+
+              {/* 🗺️ ÇEMBER ORTAK HAFIZA ATLASI (Topluluklar × Mazlum Coğrafyalar) */}
+              {groupAtlas && (
+                <section
+                  className={styles.atlasStrip}
+                  aria-label="Çember Ortak Hafıza Atlası"
+                >
+                  <div className={styles.atlasStripHead}>
+                    <div className={styles.libraryTitleWrap}>
+                      <span className={styles.atlasEmblem} aria-hidden="true">
+                        🗺️
+                      </span>
+                      <div>
+                        <h3>Çember Hafıza Atlası</h3>
+                        <p>
+                          Birlikte{" "}
+                          <strong>
+                            {groupAtlas.illuminatedTerritories}/{ATLAS_TERRITORIES.length}
+                          </strong>{" "}
+                          şehir aydınlatıldı ({groupAtlas.totalStars} ★ ·{" "}
+                          {groupAtlas.contributors} katkı)
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.atlasStripBtn}
+                      onClick={() => onNavigate?.("awareness")}
+                    >
+                      <AppIcon name="map-2" />
+                      <span>Atlas’ı Aydınlat</span>
+                    </button>
+                  </div>
+                  <div
+                    className={styles.atlasProgressTrack}
+                    role="progressbar"
+                    aria-valuenow={Math.round(
+                      (groupAtlas.illuminatedTerritories / ATLAS_TERRITORIES.length) * 100,
+                    )}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className={styles.atlasProgressFill}
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          Math.round(
+                            (groupAtlas.illuminatedTerritories / ATLAS_TERRITORIES.length) * 100,
+                          ),
+                        )}%`,
+                      }}
+                    />
+                  </div>
+                </section>
+              )}
 
               <div className={styles.subTabs} role="tablist">
                 <div className={styles.subTabGroup}>

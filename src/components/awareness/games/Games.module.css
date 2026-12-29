@@ -853,10 +853,185 @@
   border-color: rgba(255, 255, 255, 0.22);
 }
 
+/* ═══ 7. FAZ A YENİ FORMATLAR: YAKLAŞIK TAHMİN · KAYNAK DEDEKTİFİ · KRONOLOJİ ═══ */
+.estimatePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(13, 148, 136, 0.06);
+  border: 1.5px solid rgba(13, 148, 136, 0.22);
+}
+
+.estimateDisplay {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.estimateDisplay strong {
+  font-size: 38px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  color: #006950;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimateDisplay span {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sah-muted, #52665e);
+}
+
+.estimateSlider {
+  width: 100%;
+  min-height: 36px;
+  accent-color: #006950;
+  cursor: pointer;
+}
+
+.estimateRangeLabels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sah-muted, #5c6a78);
+}
+
+.estimateStepRow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.estimateStepBtn {
+  min-height: 38px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 105, 80, 0.2);
+  background: var(--sah-surface, #ffffff);
+  color: var(--sah-ink, #141c24);
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.estimateStepBtn:hover {
+  border-color: #006950;
+  background: rgba(13, 148, 136, 0.1);
+}
+
+.factQuote {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 4px solid #c5a059;
+  border-radius: 0 14px 14px 0;
+  background: rgba(197, 160, 89, 0.09);
+  font-size: 14.5px;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--sah-ink, #141c24);
+  text-align: left;
+}
+
+.factVerdictGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.factVerdictBtn {
+  min-height: 54px;
+  padding: 10px 8px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(15, 23, 42, 0.14);
+  background: var(--sah-surface, #ffffff);
+  color: var(--sah-ink, #141c24);
+  font-size: 13px;
+  font-weight: 750;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.factVerdictBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #0d9488;
+}
+
+.chronoList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chronoBtn {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(15, 23, 42, 0.14);
+  background: var(--sah-surface, #ffffff);
+  color: var(--sah-ink, #141c24);
+  font-size: 13.5px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.chronoPicked {
+  border-color: #0d9488;
+  background: rgba(13, 148, 136, 0.08);
+}
+
+:global([data-theme="dark"]) .estimatePanel {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(110, 231, 183, 0.24);
+}
+
+:global([data-theme="dark"]) .estimateDisplay strong {
+  color: #6ee7b7;
+}
+
+:global([data-theme="dark"]) .estimateStepBtn,
+:global([data-theme="dark"]) .factVerdictBtn,
+:global([data-theme="dark"]) .chronoBtn {
+  background: #162621;
+  border-color: rgba(110, 231, 183, 0.2);
+  color: #f1f5f9;
+}
+
+:global([data-theme="dark"]) .factQuote {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f4faf7;
+}
+
 /* MOBİL / ANDROID */
 @media (max-width: 560px) {
   .choiceGrid {
     grid-template-columns: 1fr;
+  }
+
+  .estimateDisplay strong {
+    font-size: 32px;
+  }
+
+  .factVerdictGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .factVerdictBtn {
+    flex-direction: row;
+    min-height: 46px;
   }
 
   .memoryGrid {

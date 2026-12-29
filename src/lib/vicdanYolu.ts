@@ -2,7 +2,10 @@ import { AWARENESS_CONTENT_FALLBACK, type Geography } from "@/lib/awareness";
 import { BOYCOTT_ITEMS } from "@/lib/boycottData";
 
 export type MiniGameId =
+  | "atlas"
+  | "harita-duello"
   | "duello"
+  | "kesif"
   | "boykot-sec"
   | "hafiza"
   | "adam-asmaca"
@@ -71,19 +74,46 @@ export const VICDAN_RANKS: VicdanRank[] = [
 
 export const MINI_GAMES: MiniGameMeta[] = [
   {
+    id: "atlas",
+    title: "Hafıza Atlası (Bil & İhya Et)",
+    subtitle: "25 Şehir · Keşif Sisi · Şehir Mühürleri",
+    desc: "Filistin, Doğu Türkistan, Bosna, Arakan ve Sudan haritalarında soruları çözerek gölgedeki şehirleri aydınlat.",
+    icon: "map-2",
+    rpReward: 85,
+    duration: "3 dk",
+  },
+  {
+    id: "harita-duello",
+    title: "1v1 Harita Düellosu",
+    subtitle: "Bil & Fethet Ruhu · Sınır Çatışması · Kudüs Finali",
+    desc: "9 şehirlik ortak haritada Açılış Tahmini, Sınır Çatışmaları ve Merkez Kale Kudüs finaliyle 1v1 yarış.",
+    icon: "flag",
+    rpReward: 85,
+    duration: "2 dk",
+  },
+  {
     id: "duello",
     title: "Bilgi Düellosu (1v1)",
-    subtitle: "Online 1v1 • 5 soru × 12 sn",
-    desc: "Canlı eşleşme veya 4 haneli arkadaş odasıyla hızlı ve doğru cevap yarışına gir.",
+    subtitle: "Online 1v1 • 4 MCQ + Tahmin Finali",
+    desc: "Tekrarsız soru bankası ve 5. turda Bil & Fethet tarzı Yaklaşık Tahmin finaliyle canlı yarış.",
     icon: "swords",
     rpReward: 75,
     duration: "1 dk",
   },
   {
+    id: "kesif",
+    title: "Karma Keşif Antrenmanı",
+    subtitle: "4 Format · Kronoloji · Kaynak · Tahmin",
+    desc: "150 kaynaklı sorudan sıfır tekrarla: Çoktan seçmeli, Kronoloji dizme, Kaynak dedektifi ve Tahmin!",
+    icon: "compass",
+    rpReward: 65,
+    duration: "2 dk",
+  },
+  {
     id: "boykot-sec",
     title: "Boykot Dedektifi",
-    subtitle: "5 turluk bilinçli tüketim testi",
-    desc: "SAHİ boykot veritabanındaki markalardan hangisi boykotlu? Doğru alternatifi seç.",
+    subtitle: "5 turluk akıllı tüketim testi",
+    desc: "Yanlışlarını hatırlayan akıllı deste ile boykotlu markaları ve yerel alternatifleri öğren.",
     icon: "shopping-cart-off",
     rpReward: 40,
     duration: "1 dk",
@@ -91,8 +121,8 @@ export const MINI_GAMES: MiniGameMeta[] = [
   {
     id: "hafiza",
     title: "Hafıza Kartları",
-    subtitle: "6 çift · Şehir, tarih ve kavram",
-    desc: "Filistin ve Doğu Türkistan’a dair olay, tarih ve yer eşlerini hafızanda tut.",
+    subtitle: "48 çiftlik havuz · Her tur 6 taze çift",
+    desc: "Filistin ve Doğu Türkistan’dan 48 kaynaklı olay, şehir ve kavram çiftini tekrarsız eşleştir.",
     icon: "cards",
     rpReward: 50,
     duration: "2 dk",
@@ -100,8 +130,8 @@ export const MINI_GAMES: MiniGameMeta[] = [
   {
     id: "adam-asmaca",
     title: "Zeytin Dalı (Kelime)",
-    subtitle: "Türkçe klavye · Kavram tahmini",
-    desc: "İpucundan şehir, halk veya kavramı tahmin et; 6 yaprak solmadan kelimeyi aç.",
+    subtitle: "50 kelime · Türkçe klavye",
+    desc: "Çözdüklerini tekrar etmeyen 50 kelimelik havuzda 6 yaprak solmadan şehri veya kavramı aç.",
     icon: "abc",
     rpReward: 45,
     duration: "2 dk",
@@ -117,9 +147,9 @@ export const MINI_GAMES: MiniGameMeta[] = [
   },
   {
     id: "puzzle",
-    title: "Harita & Kefiye Puzzle",
-    subtitle: "3×3 dokunmatik parça bulmacası",
-    desc: "Filistin haritası ve kefiye motifini parça parça tamamla, hikâyesini oku.",
+    title: "Harita & Kültür Puzzle",
+    subtitle: "8 özgün sahne · Filistin & D. Türkistan",
+    desc: "Kefiye, Kudüs, Yafa, Akka, İydgah, Kariz, Hotan ve On İki Makam bulmacalarını tamamla.",
     icon: "puzzle",
     rpReward: 55,
     duration: "2 dk",
